@@ -23,7 +23,8 @@ import {
   Check,
   ChevronRight,
   Filter,
-  Search
+  Search,
+  ExternalLink
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { DatabaseService } from '../services/dbMock';
@@ -296,6 +297,41 @@ export const ScenariosPage: React.FC<Props> = ({ user, onUserUpdate }) => {
 
       </section>
 
+      {/* 3D Virtual Game Spotlight Banner */}
+      <section className="bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-200 dark:from-indigo-950 dark:via-purple-950 dark:to-slate-900 border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] rounded-3xl p-5 md:p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] flex items-center justify-center shrink-0">
+            <span className="text-3xl animate-bounce">🎮</span>
+          </div>
+          <div>
+            <div className="flex items-center gap-2 mb-1 flex-wrap">
+              <span className="px-2.5 py-0.5 rounded-full bg-slate-900 text-yellow-300 text-[10px] font-black uppercase tracking-wider">
+                Thế Giới Ảo 3D
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500 text-white border border-slate-900 text-[10px] font-black animate-pulse">
+                Trực Tuyến
+              </span>
+            </div>
+            <h2 className="text-lg md:text-xl font-black text-slate-900 dark:text-white leading-tight">
+              Đấu Trường An Toàn Số 3D (TrustNet Virtual Game)
+            </h2>
+            <p className="text-xs text-slate-700 dark:text-slate-300 font-bold mt-0.5">
+              Bước vào không gian game 3D thực tế ảo để tương tác, rèn luyện phản xạ an ninh mạng và thử nghiệm thực tế!
+            </p>
+          </div>
+        </div>
+
+        <a
+          href="https://trustnet-game3d.netlify.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full md:w-auto px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs md:text-sm font-black border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-all flex items-center justify-center gap-2 shrink-0 group cursor-pointer"
+        >
+          <span>Khám Phá Game 3D Ngay</span>
+          <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+        </a>
+      </section>
+
       {/* Filter Tabs & Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         
@@ -487,6 +523,23 @@ export const ScenariosPage: React.FC<Props> = ({ user, onUserUpdate }) => {
             {/* Context narrative description */}
             <div className="text-xs md:text-sm text-slate-700 dark:text-slate-300 italic bg-slate-50 dark:bg-slate-950/60 p-4 rounded-2xl border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] font-medium">
               {activeScenario.description}
+            </div>
+
+            {/* Quick 3D Virtual Game Callout */}
+            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-gradient-to-r from-amber-100 to-yellow-50 dark:from-indigo-950/60 dark:to-slate-900 border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] gap-3 flex-wrap">
+              <div className="flex items-center gap-2.5 text-xs font-bold text-slate-800 dark:text-slate-200">
+                <span className="text-lg">🎮</span>
+                <span>Thử nghiệm tình huống này trong không gian thực tế ảo 3D:</span>
+              </div>
+              <a
+                href="https://trustnet-game3d.netlify.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-all ml-auto cursor-pointer"
+              >
+                <span>Vào Game 3D</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
 
             {/* Simulated Live Post / Message Box (Mock Social / Chat UI) */}
