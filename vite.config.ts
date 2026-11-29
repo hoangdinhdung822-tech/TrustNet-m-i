@@ -298,6 +298,27 @@ function trustnetApiPlugin(): Plugin {
       return;
     }
 
+    // [GET / POST / DELETE] /api/accounts & /api/v1/accounts
+    if (urlPath === '/api/accounts' || urlPath === '/api/v1/accounts' || urlPath.startsWith('/api/accounts/')) {
+      const { default: accountsHandler } = await import('./api/accounts.ts');
+      let body = '';
+      req.on('data', (chunk: any) => { body += chunk; });
+      req.on('end', async () => {
+        try {
+          if (body) {
+            try { req.body = JSON.parse(body); } catch { req.body = body; }
+          }
+          await accountsHandler(req, res);
+        } catch (err: any) {
+          console.error('[ACCOUNTS-API ERROR]', err);
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ success: false, error: err?.message || 'Server error' }));
+        }
+      });
+      return;
+    }
+
     next();
   };
 

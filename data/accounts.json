@@ -1,0 +1,250 @@
+[
+  {
+    "id": "u-dung-01",
+    "username": "hoangdinhdung822",
+    "name": "Hoàng Đình Dũng",
+    "email": "hoangdinhdung822@gmail.com",
+    "password": "123456",
+    "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=250&q=80",
+    "school": "Trường THPT Số 1 Phan Đình Phùng",
+    "className": "Khối 11 - Đoàn Trường",
+    "bio": "Học sinh THPT Số 1 Phan Đình Phùng đam mê an toàn số, công nghệ & AI kiểm chứng tin tức.",
+    "points": 850,
+    "role": "user",
+    "rankTitle": "Người kiểm chứng (Fact Checker)",
+    "badges": [
+      {
+        "id": "b-fact-checker",
+        "name": "Fact Checker",
+        "icon": "🏅",
+        "description": "Đã thực hiện hơn 10 lượt kiểm chứng thông tin chính xác.",
+        "isUnlocked": true,
+        "unlockedAt": "2026-09-15"
+      },
+      {
+        "id": "b-cyber-guardian",
+        "name": "Cyber Guardian",
+        "icon": "🛡️",
+        "description": "Vượt qua 5 tình huống an ninh mạng với độ chính xác trên 80%.",
+        "isUnlocked": true,
+        "unlockedAt": "2026-09-20"
+      },
+      {
+        "id": "b-school-rep",
+        "name": "Đại sứ THPT Số 1",
+        "icon": "🏫",
+        "description": "Đại sứ lan tỏa văn hóa kiểm chứng tại THPT Số 1 Phan Đình Phùng.",
+        "isUnlocked": true,
+        "unlockedAt": "2026-09-22"
+      }
+    ],
+    "factChecksCount": 18,
+    "scenariosCompletedCount": 9,
+    "quizAccuracy": 92,
+    "createdAt": "2026-08-15"
+  },
+  {
+    "id": "u-genz-01",
+    "username": "baotram_digital",
+    "name": "Bảo Trâm",
+    "email": "baotram.tech@trustnet.vn",
+    "password": "123456",
+    "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80",
+    "school": "Trường THPT Số 1 Phan Đình Phùng",
+    "className": "Lớp 11A2",
+    "bio": "Sống có phản biện, đọc có kiểm chứng. Thành viên CLB Truyền thông số.",
+    "points": 450,
+    "role": "user",
+    "rankTitle": "Người kiểm chứng",
+    "badges": [
+      {
+        "id": "b-fact-checker",
+        "name": "Fact Checker",
+        "icon": "🏅",
+        "description": "Đã thực hiện hơn 10 lượt kiểm chứng thông tin chính xác.",
+        "isUnlocked": true,
+        "unlockedAt": "2026-09-15"
+      },
+      {
+        "id": "b-cyber-guardian",
+        "name": "Cyber Guardian",
+        "icon": "🛡️",
+        "description": "Vượt qua 5 tình huống an ninh mạng với độ chính xác trên 80%.",
+        "isUnlocked": true,
+        "unlockedAt": "2026-09-20"
+      }
+    ],
+    "factChecksCount": 12,
+    "scenariosCompletedCount": 7,
+    "quizAccuracy": 85,
+    "createdAt": "2026-08-01"
+  },
+  {
+    "id": "u-admin-01",
+    "username": "admin",
+    "name": "Quản Trị Viên TrustNet",
+    "email": "admin@trustnet.vn",
+    "password": "TrustNet@Admin2026",
+    "avatar": "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=250&q=80",
+    "school": "Ban Quản trị An toàn Thông tin TrustNet",
+    "className": "Admin Desk",
+    "bio": "Quản trị viên hệ thống TrustNet - Giám sát tin giả và điều phối an toàn mạng học đường.",
+    "points": 2500,
+    "role": "admin",
+    "rankTitle": "Hiệp sĩ an toàn số (Digital Knight)",
+    "badges": [
+      {
+        "id": "b-admin-shield",
+        "name": "Tổng Quản Trị",
+        "icon": "👑",
+        "description": "Đặc quyền kiểm duyệt và điều hành nền tảng TrustNet.",
+        "isUnlocked": true,
+        "unlockedAt": "2026-07-01"
+      }
+    ],
+    "factChecksCount": 120,
+    "scenariosCompletedCount": 25,
+    "quizAccuracy": 98,
+    "createdAt": "2026-07-01"
+  },
+  {
+    "id": "u-official-01",
+    "username": "moet_official",
+    "name": "Cổng Thông Tin Bộ Giáo Dục",
+    "email": "portal@moet.gov.vn",
+    "password": "123456",
+    "avatar": "https://images.unsplash.com/photo-1546410531-bb4caa6b424d?auto=format&fit=crop&w=250&q=80",
+    "school": "Bộ Giáo dục và Đào tạo",
+    "className": "Cơ quan Quản lý",
+    "bio": "Kênh truyền thông chính thức của Bộ GD&ĐT trên TrustNet.",
+    "points": 3200,
+    "role": "moderator",
+    "rankTitle": "Tổ chức Kiểm chứng Uy tín",
+    "badges": [
+      {
+        "id": "b-official-org",
+        "name": "Tổ chức Chính thống",
+        "icon": "🏛️",
+        "description": "Cơ quan được xác minh danh tính quốc gia.",
+        "isUnlocked": true,
+        "unlockedAt": "2026-07-01"
+      }
+    ],
+    "factChecksCount": 150,
+    "scenariosCompletedCount": 12,
+    "quizAccuracy": 100,
+    "createdAt": "2026-07-01"
+  },
+  {
+    "id": "u-pdp-school",
+    "username": "thpt_phandinhphung",
+    "name": "Đoàn Trường THPT Số 1 Phan Đình Phùng",
+    "email": "doantruong@phandinhphung.edu.vn",
+    "password": "123456",
+    "avatar": "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=250&q=80",
+    "school": "Trường THPT Số 1 Phan Đình Phùng",
+    "className": "Ban Chấp hành Đoàn Trường",
+    "bio": "Trang thông tin chính thức của Đoàn trường THPT Số 1 Phan Đình Phùng.",
+    "points": 1850,
+    "role": "moderator",
+    "rankTitle": "Đại sứ Học đường",
+    "badges": [
+      {
+        "id": "b-school-rep",
+        "name": "Đại sứ THPT Số 1",
+        "icon": "🏫",
+        "description": "Đại sứ an toàn mạng học đường.",
+        "isUnlocked": true,
+        "unlockedAt": "2026-08-01"
+      }
+    ],
+    "factChecksCount": 45,
+    "scenariosCompletedCount": 12,
+    "quizAccuracy": 95,
+    "createdAt": "2026-08-01"
+  },
+  {
+    "id": "u-user-22",
+    "username": "minhquan_vlog",
+    "name": "Hoàng Minh Quân",
+    "email": "minhquan.vlog@gmail.com",
+    "password": "123456",
+    "avatar": "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=250&q=80",
+    "school": "Trường THPT Số 1 Phan Đình Phùng",
+    "className": "Lớp 11A1",
+    "bio": "Học sinh đam mê sáng tạo nội dung số, thích kiểm chứng tin tức.",
+    "points": 620,
+    "role": "user",
+    "rankTitle": "Người kiểm chứng",
+    "badges": [
+      {
+        "id": "b-fact-checker",
+        "name": "Fact Checker",
+        "icon": "🏅",
+        "description": "Đã thực hiện hơn 10 lượt kiểm chứng.",
+        "isUnlocked": true,
+        "unlockedAt": "2026-08-15"
+      }
+    ],
+    "factChecksCount": 14,
+    "scenariosCompletedCount": 8,
+    "quizAccuracy": 88,
+    "createdAt": "2026-08-10"
+  },
+  {
+    "id": "u-truc-tech",
+    "username": "truc_tech",
+    "name": "Thanh Trúc",
+    "email": "thanhtruc.tech@gmail.com",
+    "password": "123456",
+    "avatar": "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=250&q=80",
+    "school": "Trường THPT Số 1 Phan Đình Phùng",
+    "className": "Lớp 12A3",
+    "bio": "Học sinh lớp 12, thành viên CLB STEM & An toàn không gian mạng.",
+    "points": 790,
+    "role": "user",
+    "rankTitle": "Hiệp sĩ an toàn số",
+    "badges": [
+      {
+        "id": "b-fact-checker",
+        "name": "Fact Checker",
+        "icon": "🏅",
+        "description": "Đã thực hiện hơn 10 lượt kiểm chứng.",
+        "isUnlocked": true,
+        "unlockedAt": "2026-08-20"
+      }
+    ],
+    "factChecksCount": 22,
+    "scenariosCompletedCount": 10,
+    "quizAccuracy": 93,
+    "createdAt": "2026-08-12"
+  },
+  {
+    "id": "u-dat-nguyen",
+    "username": "dat_nguyen",
+    "name": "Nguyễn Tiến Đạt",
+    "email": "datnguyen11@gmail.com",
+    "password": "123456",
+    "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80",
+    "school": "Trường THPT Chu Văn An",
+    "className": "Lớp 11 Toán",
+    "bio": "Đam mê AI, Fact-check và an toàn thông tin.",
+    "points": 540,
+    "role": "user",
+    "rankTitle": "Người kiểm chứng",
+    "badges": [
+      {
+        "id": "b-fact-checker",
+        "name": "Fact Checker",
+        "icon": "🏅",
+        "description": "Đã thực hiện hơn 10 lượt kiểm chứng.",
+        "isUnlocked": true,
+        "unlockedAt": "2026-08-25"
+      }
+    ],
+    "factChecksCount": 16,
+    "scenariosCompletedCount": 6,
+    "quizAccuracy": 89,
+    "createdAt": "2026-08-18"
+  }
+]

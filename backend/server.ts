@@ -64,6 +64,16 @@ const verifyJwtToken = (req: AuthRequest, res: Response, next: NextFunction) => 
 
 // 3. API ENDPOINTS
 
+// [ALL] /api/accounts & /api/v1/accounts - Quản lý và đồng bộ danh sách tài khoản toàn hệ thống
+app.all(['/api/accounts', '/api/v1/accounts', '/api/accounts/*', '/api/v1/accounts/*'], async (req: Request, res: Response) => {
+  try {
+    const { default: accountsHandler } = await import('../api/accounts');
+    await accountsHandler(req, res);
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message || 'Server error' });
+  }
+});
+
 // [POST] /api/v1/auth/register & /v1/auth/register - Đăng ký tài khoản mới (Mã hóa bcrypt)
 app.post(['/api/v1/auth/register', '/v1/auth/register'], async (req: Request, res: Response) => {
   const { username, email, password, name } = req.body;

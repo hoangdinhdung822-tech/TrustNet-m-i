@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { 
   ShieldAlert, 
   Users, 
@@ -9,6 +9,9 @@ import {
   CheckCircle2, 
   XCircle, 
   Eye, 
+  EyeOff,
+  Key,
+  Download,
   RefreshCw,
   BarChart3,
   TrendingDown,
@@ -36,8 +39,11 @@ export const AdminDashboard: React.FC = () => {
   const [postFilter, setPostFilter] = useState<'all' | 'flagged' | 'verified'>('all');
   const [postSearch, setPostSearch] = useState('');
 
-  // Bộ lọc cho danh sách người dùng
+  // Quản lý và đồng bộ tài khoản người dùng
   const [userSearch, setUserSearch] = useState('');
+  const [userRoleFilter, setUserRoleFilter] = useState<'all' | 'user' | 'moderator' | 'admin'>('all');
+  const [isSyncingAccounts, setIsSyncingAccounts] = useState(false);
+  const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({});
 
   // Thông báo hành động
   const [actionNotice, setActionNotice] = useState<string | null>(null);
@@ -46,6 +52,50 @@ export const AdminDashboard: React.FC = () => {
     setActionNotice(msg);
     setTimeout(() => setActionNotice(null), 3500);
   };
+
+  // Đồng bộ tài khoản từ bộ nhớ và server file
+  const refreshAccountsFromStorage = useCallback(() => {
+    setAccounts(DatabaseService.getAllAccounts());
+  }, []);
+
+  const handleSyncAccountsNow = useCallback(async () => {
+    setIsSyncingAccounts(true);
+    try {
+      const synced = await DatabaseService.syncAccountsWithServer();
+      setAccounts(synced);
+      showNotice(`Đã đồng bộ thành công ${synced.length} tài khoản người dùng!`);
+    } catch {
+      showNotice('Đã làm mới danh sách tài khoản.');
+    } finally {
+      setIsSyncingAccounts(false);
+    }
+  }, []);
+
+  // Lắng nghe sự kiện đăng ký và cập nhật tài khoản trên toàn trình duyệt
+  useEffect(() => {
+    handleSyncAccountsNow();
+
+    const handleUpdate = () => {
+      refreshAccountsFromStorage();
+    };
+
+    window.addEventListener('trustnet_accounts_updated', handleUpdate);
+    window.addEventListener('storage', handleUpdate);
+
+    let bc: BroadcastChannel | null = null;
+    try {
+      bc = new BroadcastChannel('trustnet_accounts_channel');
+      bc.onmessage = () => {
+        refreshAccountsFromStorage();
+      };
+    } catch {}
+
+    return () => {
+      window.removeEventListener('trustnet_accounts_updated', handleUpdate);
+      window.removeEventListener('storage', handleUpdate);
+      if (bc) bc.close();
+    };
+  }, [handleSyncAccountsNow, refreshAccountsFromStorage]);
 
   // KPI Calculations dựa trên số liệu thực tế
   const totalWebUsers = accounts.length;
@@ -123,11 +173,63 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
+  // 7. Bật / Tắt hiển thị mật khẩu tài khoản
+  const togglePasswordVisibility = (userId: string) => {
+    setVisiblePasswords(prev => ({
+      ...prev,
+      [userId]: !prev[userId]
+    }));
+  };
+
+  // 8. Đổi vai trò tài khoản (Admin <-> Moderator <-> User)
+  const handleChangeRole = (userId: string, currentRole: string) => {
+    const nextRole = currentRole === 'admin' ? 'user' : (currentRole === 'moderator' ? 'admin' : 'moderator');
+    const roleName = nextRole === 'admin' ? 'Quản Trị Viên (Admin)' : (nextRole === 'moderator' ? 'Kiểm Duyệt Viên' : 'Học sinh / Thành viên');
+    if (window.confirm(`Bạn muốn chuyển vai trò của tài khoản này thành "${roleName}"?`)) {
+      const res = DatabaseService.updateUserRole(userId, nextRole as any);
+      if (res.success) {
+        setAccounts(res.accounts);
+        showNotice(`Đã cập nhật vai trò thành công: ${roleName}`);
+      } else {
+        alert(res.error || 'Có lỗi xảy ra');
+      }
+    }
+  };
+
+  // 9. Đặt lại mật khẩu tài khoản
+  const handleResetPassword = (userId: string, username: string) => {
+    const newPass = window.prompt(`Nhập mật khẩu mới cho tài khoản @${username}:`, '123456');
+    if (newPass === null) return;
+    if (newPass.trim().length < 3) {
+      alert('Mật khẩu phải từ 3 ký tự trở lên!');
+      return;
+    }
+    const res = DatabaseService.resetUserPassword(userId, newPass.trim());
+    if (res.success) {
+      setAccounts(res.accounts);
+      showNotice(`Đã đặt lại mật khẩu cho @${username} thành công!`);
+    } else {
+      alert(res.error || 'Có lỗi xảy ra');
+    }
+  };
+
+  // 10. Xuất file sao lưu danh sách người dùng (JSON Backup)
+  const handleExportAccounts = () => {
+    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(accounts, null, 2));
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute('href', dataStr);
+    downloadAnchor.setAttribute('download', `trustnet_accounts_backup_${new Date().toISOString().split('T')[0]}.json`);
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+    showNotice(`Đã xuất file sao lưu ${accounts.length} tài khoản thành công!`);
+  };
+
   // Lọc bài viết
   const filteredPosts = posts.filter(p => {
     const matchSearch = postSearch.trim() === '' || 
       p.content.toLowerCase().includes(postSearch.toLowerCase()) || 
-      p.author.name.toLowerCase().includes(postSearch.toLowerCase()) ||
+      p.author.name.toLowerCase().includes(postSearch.toLowerCase()) || 
       p.author.username.toLowerCase().includes(postSearch.toLowerCase());
 
     if (!matchSearch) return false;
@@ -137,13 +239,21 @@ export const AdminDashboard: React.FC = () => {
     return true;
   });
 
-  // Lọc người dùng
+  // Lọc người dùng với đa tầng tiêu chí
   const filteredAccounts = accounts.filter(a => {
-    return userSearch.trim() === '' ||
+    const matchSearch = userSearch.trim() === '' ||
       a.name.toLowerCase().includes(userSearch.toLowerCase()) ||
       a.username.toLowerCase().includes(userSearch.toLowerCase()) ||
       a.email.toLowerCase().includes(userSearch.toLowerCase()) ||
-      (a.school && a.school.toLowerCase().includes(userSearch.toLowerCase()));
+      (a.school && a.school.toLowerCase().includes(userSearch.toLowerCase())) ||
+      (a.className && a.className.toLowerCase().includes(userSearch.toLowerCase()));
+
+    if (!matchSearch) return false;
+
+    if (userRoleFilter === 'admin') return a.role === 'admin';
+    if (userRoleFilter === 'moderator') return a.role === 'moderator';
+    if (userRoleFilter === 'user') return a.role === 'user' || !a.role;
+    return true;
   });
 
   return (
@@ -524,102 +634,257 @@ export const AdminDashboard: React.FC = () => {
       {/* TAB 3: USER MANAGEMENT (Nắm chính xác số lượng người dùng)*/}
       {/* ======================================================== */}
       {activeTab === 'users' && (
-        <section className="bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] rounded-3xl p-6 space-y-4 text-slate-900 dark:text-slate-100">
+        <section className="bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] rounded-3xl p-6 space-y-5 text-slate-900 dark:text-slate-100">
           
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          {/* Header & Quick Action Tools */}
+          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pb-4 border-b-2 border-slate-200 dark:border-slate-800">
             <div>
-              <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
                 <Users className="w-5 h-5 text-blue-600 dark:text-indigo-400" />
-                <span>Danh sách tài khoản người dùng web ({accounts.length} người dùng)</span>
+                <span>Kiểm soát tài khoản toàn hệ thống ({accounts.length} người dùng)</span>
+                {isSyncingAccounts && (
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300 animate-pulse">
+                    Đang đồng bộ...
+                  </span>
+                )}
               </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
-                Toàn bộ người dùng đã đăng ký và đang hoạt động trên hệ sinh thái TrustNet.
+              <p className="text-xs text-slate-600 dark:text-slate-400 font-medium mt-0.5">
+                Admin nắm toàn quyền kiểm soát, xem thông tin mật khẩu, cấp quyền và quản lý mọi tài khoản đăng ký trên TrustNet.
               </p>
             </div>
 
-            <div className="relative sm:w-64">
+            {/* Sync & Backup Buttons */}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={handleSyncAccountsNow}
+                disabled={isSyncingAccounts}
+                className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 dark:bg-indigo-950 dark:hover:bg-indigo-900 dark:text-indigo-200 border-2 border-slate-900 text-xs font-black transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-[2px_2px_0_0_#0f172a] disabled:opacity-50"
+                title="Đồng bộ danh sách tài khoản từ cơ sở dữ liệu server và các thiết bị"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isSyncingAccounts ? 'animate-spin' : ''}`} />
+                <span>{isSyncingAccounts ? 'Đang đồng bộ...' : 'Đồng bộ tài khoản'}</span>
+              </button>
+
+              <button
+                onClick={handleExportAccounts}
+                className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-950 dark:bg-emerald-950 dark:hover:bg-emerald-900 dark:text-emerald-200 border-2 border-slate-900 text-xs font-black transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-[2px_2px_0_0_#0f172a]"
+                title="Xuất file JSON sao lưu toàn bộ tài khoản người dùng"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Sao lưu JSON</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Filter Pills & Search */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                onClick={() => setUserRoleFilter('all')}
+                className={`px-3 py-1 rounded-xl text-xs font-black border-2 border-slate-900 transition-all cursor-pointer ${
+                  userRoleFilter === 'all'
+                    ? 'bg-blue-600 text-white shadow-[2px_2px_0_0_#0f172a]'
+                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
+                }`}
+              >
+                Tất cả ({accounts.length})
+              </button>
+              <button
+                onClick={() => setUserRoleFilter('user')}
+                className={`px-3 py-1 rounded-xl text-xs font-black border-2 border-slate-900 transition-all cursor-pointer ${
+                  userRoleFilter === 'user'
+                    ? 'bg-blue-600 text-white shadow-[2px_2px_0_0_#0f172a]'
+                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
+                }`}
+              >
+                Học sinh / Thành viên ({accounts.filter(a => a.role === 'user' || !a.role).length})
+              </button>
+              <button
+                onClick={() => setUserRoleFilter('moderator')}
+                className={`px-3 py-1 rounded-xl text-xs font-black border-2 border-slate-900 transition-all cursor-pointer ${
+                  userRoleFilter === 'moderator'
+                    ? 'bg-blue-600 text-white shadow-[2px_2px_0_0_#0f172a]'
+                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
+                }`}
+              >
+                Kiểm duyệt viên ({accounts.filter(a => a.role === 'moderator').length})
+              </button>
+              <button
+                onClick={() => setUserRoleFilter('admin')}
+                className={`px-3 py-1 rounded-xl text-xs font-black border-2 border-slate-900 transition-all cursor-pointer ${
+                  userRoleFilter === 'admin'
+                    ? 'bg-rose-500 text-white shadow-[2px_2px_0_0_#0f172a]'
+                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
+                }`}
+              >
+                Quản trị viên ({accounts.filter(a => a.role === 'admin').length})
+              </button>
+            </div>
+
+            <div className="relative sm:w-72">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
-                placeholder="Tìm người dùng theo tên, username..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border-2 border-slate-900 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none font-bold"
+                placeholder="Tìm tên, @username, email, trường..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border-2 border-slate-900 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none font-bold shadow-[2px_2px_0_0_#0f172a]"
               />
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a]">
-            <table className="w-full text-left text-xs">
+          {/* Accounts Table */}
+          <div className="overflow-x-auto rounded-2xl border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a]">
+            <table className="w-full text-left text-xs min-w-[760px]">
               <thead className="bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300 font-black uppercase tracking-wider text-[11px] border-b-2 border-slate-900">
                 <tr>
-                  <th className="py-3.5 px-4">Người dùng</th>
-                  <th className="py-3.5 px-4">Email & Trường học</th>
+                  <th className="py-3.5 px-4">Tài khoản & Người dùng</th>
+                  <th className="py-3.5 px-4">Đơn vị & Lớp</th>
+                  <th className="py-3.5 px-4">Mật khẩu (Admin xem)</th>
                   <th className="py-3.5 px-4">Vai trò</th>
-                  <th className="py-3.5 px-4">Điểm XP / Cấp bậc</th>
-                  <th className="py-3.5 px-4">Hoạt động</th>
+                  <th className="py-3.5 px-4">Cấp bậc / XP</th>
+                  <th className="py-3.5 px-4">Ngày tạo</th>
                   <th className="py-3.5 px-4 text-right">Quản trị</th>
                 </tr>
               </thead>
               <tbody className="divide-y-2 divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900">
-                {filteredAccounts.map((acc) => (
-                  <tr key={acc.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
-                    
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-center gap-2.5">
-                        <img src={acc.avatar} alt="" className="w-8 h-8 rounded-full object-cover border-2 border-slate-900" />
-                        <div>
-                          <span className="font-black text-slate-900 dark:text-white block">{acc.name}</span>
-                          <span className="text-[10px] text-slate-500 font-mono font-bold">@{acc.username}</span>
-                        </div>
-                      </div>
+                {filteredAccounts.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-10 text-center text-slate-500 font-bold">
+                      Không tìm thấy tài khoản nào phù hợp với từ khóa "{userSearch}".
                     </td>
-
-                    <td className="py-3.5 px-4">
-                      <span className="text-slate-900 dark:text-slate-200 font-bold block">{acc.email}</span>
-                      <span className="text-[10px] text-slate-500 font-semibold">{acc.school || 'THPT Số 1 Phan Đình Phùng'}</span>
-                    </td>
-
-                    <td className="py-3.5 px-4">
-                      {acc.role === 'admin' ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900 border-2 border-slate-900 text-[10px] font-black shadow-[1px_1px_0_0_#0f172a]">
-                          <Shield className="w-3 h-3 text-rose-600" />
-                          <span>Admin Tối Cao</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-2 border-slate-900 text-[10px] font-bold">
-                          <span>Học sinh / Thành viên</span>
-                        </span>
-                      )}
-                    </td>
-
-                    <td className="py-3.5 px-4">
-                      <span className="font-black text-amber-700 dark:text-amber-400 font-mono block">{acc.points} XP</span>
-                      <span className="text-[10px] text-slate-500 font-semibold">{acc.rankTitle || 'Người kiểm chứng'}</span>
-                    </td>
-
-                    <td className="py-3.5 px-4">
-                      <span className="text-slate-800 dark:text-slate-300 font-bold block">Kiểm chứng: <strong>{acc.factChecksCount || 0}</strong></span>
-                      <span className="text-[10px] text-slate-500 font-semibold">Tình huống: {acc.scenariosCompletedCount || 0}/12</span>
-                    </td>
-
-                    <td className="py-3.5 px-4 text-right">
-                      {acc.role === 'admin' ? (
-                        <span className="text-[10px] text-slate-500 italic font-bold">Bảo vệ hệ thống</span>
-                      ) : (
-                        <button
-                          onClick={() => handleDeleteUser(acc.id)}
-                          className="px-2.5 py-1 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-950 border-2 border-slate-900 text-[11px] font-black transition-all cursor-pointer inline-flex items-center gap-1 shadow-[1px_1px_0_0_#0f172a]"
-                          title="Xóa tài khoản người dùng vi phạm"
-                        >
-                          <UserX className="w-3.5 h-3.5 text-rose-600" />
-                          <span>Xóa</span>
-                        </button>
-                      )}
-                    </td>
-
                   </tr>
-                ))}
+                ) : (
+                  filteredAccounts.map((acc) => {
+                    const isPasswordVisible = !!visiblePasswords[acc.id];
+                    const isSystemAdmin = acc.username === 'admin';
+                    const isNewUser = acc.id.startsWith('u-') && !['u-dung-01', 'u-genz-01', 'u-admin-01'].includes(acc.id);
+
+                    return (
+                      <tr key={acc.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
+                        
+                        {/* 1. Người dùng */}
+                        <td className="py-3.5 px-4">
+                          <div className="flex items-center gap-2.5">
+                            <img 
+                              src={acc.avatar} 
+                              alt="" 
+                              className="w-9 h-9 rounded-full object-cover border-2 border-slate-900 shadow-[1px_1px_0_0_#0f172a] shrink-0" 
+                              onError={(e) => {
+                                (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=250&q=80';
+                              }}
+                            />
+                            <div>
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="font-black text-slate-900 dark:text-white block">{acc.name}</span>
+                                {isNewUser && (
+                                  <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 border border-slate-900">
+                                    Mới đăng ký
+                                  </span>
+                                )}
+                              </div>
+                              <span className="text-[10px] text-blue-600 dark:text-indigo-400 font-mono font-bold">@{acc.username}</span>
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* 2. Đơn vị & Email */}
+                        <td className="py-3.5 px-4">
+                          <span className="text-slate-900 dark:text-slate-200 font-bold block truncate max-w-[180px]">{acc.email}</span>
+                          <span className="text-[10px] text-slate-500 font-semibold block truncate max-w-[180px]">
+                            {acc.className ? `${acc.className} • ` : ''}{acc.school || 'THPT Số 1 Phan Đình Phùng'}
+                          </span>
+                        </td>
+
+                        {/* 3. Mật khẩu (Admin quyền xem và cấp lại) */}
+                        <td className="py-3.5 px-4">
+                          <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-900 shadow-[1px_1px_0_0_#0f172a]">
+                            <span className="font-mono text-xs font-bold text-slate-900 dark:text-slate-100 select-all">
+                              {isPasswordVisible ? (acc.password || '123456') : '••••••••'}
+                            </span>
+                            <button
+                              onClick={() => togglePasswordVisibility(acc.id)}
+                              className="p-0.5 rounded text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                              title={isPasswordVisible ? 'Ẩn mật khẩu' : 'Xem mật khẩu tài khoản'}
+                            >
+                              {isPasswordVisible ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                            </button>
+                            <button
+                              onClick={() => handleResetPassword(acc.id, acc.username)}
+                              className="p-0.5 rounded text-amber-600 hover:text-amber-800 cursor-pointer"
+                              title="Đặt lại mật khẩu cho người dùng này"
+                            >
+                              <Key className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
+
+                        {/* 4. Vai trò */}
+                        <td className="py-3.5 px-4">
+                          <div className="flex items-center gap-1.5">
+                            {acc.role === 'admin' ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-950 border-2 border-slate-900 text-[10px] font-black shadow-[1px_1px_0_0_#0f172a]">
+                                <Shield className="w-3 h-3 text-rose-600" />
+                                <span>Quản Trị Viên</span>
+                              </span>
+                            ) : acc.role === 'moderator' ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950 border-2 border-slate-900 text-[10px] font-black shadow-[1px_1px_0_0_#0f172a]">
+                                <ShieldCheck className="w-3 h-3 text-amber-600" />
+                                <span>Kiểm Duyệt</span>
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-2 border-slate-900 text-[10px] font-bold">
+                                <span>Học sinh</span>
+                              </span>
+                            )}
+
+                            {!isSystemAdmin && (
+                              <button
+                                onClick={() => handleChangeRole(acc.id, acc.role || 'user')}
+                                className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer border border-transparent hover:border-slate-900"
+                                title="Đổi vai trò tài khoản (Admin / Moderator / User)"
+                              >
+                                <Sparkles className="w-3 h-3 text-indigo-500" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+
+                        {/* 5. Cấp bậc / XP */}
+                        <td className="py-3.5 px-4">
+                          <span className="font-black text-amber-700 dark:text-amber-400 font-mono block">{acc.points || 0} XP</span>
+                          <span className="text-[10px] text-slate-500 font-semibold">{acc.rankTitle || 'Tân binh khởi đầu'}</span>
+                        </td>
+
+                        {/* 6. Ngày tạo */}
+                        <td className="py-3.5 px-4">
+                          <span className="text-slate-600 dark:text-slate-400 font-semibold font-mono text-[11px]">
+                            {acc.createdAt || '2026-08-01'}
+                          </span>
+                        </td>
+
+                        {/* 7. Quản trị */}
+                        <td className="py-3.5 px-4 text-right">
+                          {isSystemAdmin ? (
+                            <span className="text-[10px] text-slate-500 italic font-bold">Hệ thống bảo vệ</span>
+                          ) : (
+                            <div className="flex items-center justify-end gap-1.5">
+                              <button
+                                onClick={() => handleDeleteUser(acc.id)}
+                                className="px-2.5 py-1 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-950 border-2 border-slate-900 text-[11px] font-black transition-all cursor-pointer inline-flex items-center gap-1 shadow-[1px_1px_0_0_#0f172a]"
+                                title="Xóa tài khoản người dùng vi phạm"
+                              >
+                                <UserX className="w-3.5 h-3.5 text-rose-600" />
+                                <span>Xóa</span>
+                              </button>
+                            </div>
+                          )}
+                        </td>
+
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>

@@ -23,6 +23,10 @@
       "destination": "/api/support-chat"
     },
     {
+      "source": "/api/v1/accounts",
+      "destination": "/api/accounts"
+    },
+    {
       "source": "/((?!api/|assets/|favicon.ico).*)",
       "destination": "/index.html"
     }

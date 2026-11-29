@@ -147,6 +147,146 @@ export const INITIAL_ACCOUNTS: User[] = [
     scenariosCompletedCount: 25,
     quizAccuracy: 98,
     createdAt: '2026-07-01'
+  },
+  {
+    id: 'u-official-01',
+    username: 'moet_official',
+    name: 'Cổng Thông Tin Bộ Giáo Dục',
+    email: 'portal@moet.gov.vn',
+    password: '123456',
+    avatar: 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?auto=format&fit=crop&w=250&q=80',
+    school: 'Bộ Giáo dục và Đào tạo',
+    className: 'Cơ quan Quản lý',
+    bio: 'Kênh truyền thông chính thức của Bộ GD&ĐT trên TrustNet.',
+    points: 3200,
+    role: 'moderator',
+    rankTitle: 'Tổ chức Kiểm chứng Uy tín',
+    badges: [
+      {
+        id: 'b-official-org',
+        name: 'Tổ chức Chính thống',
+        icon: '🏛️',
+        description: 'Cơ quan được xác minh danh tính quốc gia.',
+        isUnlocked: true,
+        unlockedAt: '2026-07-01'
+      }
+    ],
+    factChecksCount: 150,
+    scenariosCompletedCount: 12,
+    quizAccuracy: 100,
+    createdAt: '2026-07-01'
+  },
+  {
+    id: 'u-pdp-school',
+    username: 'thpt_phandinhphung',
+    name: 'Đoàn Trường THPT Số 1 Phan Đình Phùng',
+    email: 'doantruong@phandinhphung.edu.vn',
+    password: '123456',
+    avatar: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=250&q=80',
+    school: 'Trường THPT Số 1 Phan Đình Phùng',
+    className: 'Ban Chấp hành Đoàn Trường',
+    bio: 'Trang thông tin chính thức của Đoàn trường THPT Số 1 Phan Đình Phùng.',
+    points: 1850,
+    role: 'moderator',
+    rankTitle: 'Đại sứ Học đường',
+    badges: [
+      {
+        id: 'b-school-rep',
+        name: 'Đại sứ THPT Số 1',
+        icon: '🏫',
+        description: 'Đại sứ an toàn mạng học đường.',
+        isUnlocked: true,
+        unlockedAt: '2026-08-01'
+      }
+    ],
+    factChecksCount: 45,
+    scenariosCompletedCount: 12,
+    quizAccuracy: 95,
+    createdAt: '2026-08-01'
+  },
+  {
+    id: 'u-user-22',
+    username: 'minhquan_vlog',
+    name: 'Hoàng Minh Quân',
+    email: 'minhquan.vlog@gmail.com',
+    password: '123456',
+    avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=250&q=80',
+    school: 'Trường THPT Số 1 Phan Đình Phùng',
+    className: 'Lớp 11A1',
+    bio: 'Học sinh đam mê sáng tạo nội dung số, thích kiểm chứng tin tức.',
+    points: 620,
+    role: 'user',
+    rankTitle: 'Người kiểm chứng',
+    badges: [
+      {
+        id: 'b-fact-checker',
+        name: 'Fact Checker',
+        icon: '🏅',
+        description: 'Đã thực hiện hơn 10 lượt kiểm chứng.',
+        isUnlocked: true,
+        unlockedAt: '2026-08-15'
+      }
+    ],
+    factChecksCount: 14,
+    scenariosCompletedCount: 8,
+    quizAccuracy: 88,
+    createdAt: '2026-08-10'
+  },
+  {
+    id: 'u-truc-tech',
+    username: 'truc_tech',
+    name: 'Thanh Trúc',
+    email: 'thanhtruc.tech@gmail.com',
+    password: '123456',
+    avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=250&q=80',
+    school: 'Trường THPT Số 1 Phan Đình Phùng',
+    className: 'Lớp 12A3',
+    bio: 'Học sinh lớp 12, thành viên CLB STEM & An toàn không gian mạng.',
+    points: 790,
+    role: 'user',
+    rankTitle: 'Hiệp sĩ an toàn số',
+    badges: [
+      {
+        id: 'b-fact-checker',
+        name: 'Fact Checker',
+        icon: '🏅',
+        description: 'Đã thực hiện hơn 10 lượt kiểm chứng.',
+        isUnlocked: true,
+        unlockedAt: '2026-08-20'
+      }
+    ],
+    factChecksCount: 22,
+    scenariosCompletedCount: 10,
+    quizAccuracy: 93,
+    createdAt: '2026-08-12'
+  },
+  {
+    id: 'u-dat-nguyen',
+    username: 'dat_nguyen',
+    name: 'Nguyễn Tiến Đạt',
+    email: 'datnguyen11@gmail.com',
+    password: '123456',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80',
+    school: 'Trường THPT Chu Văn An',
+    className: 'Lớp 11 Toán',
+    bio: 'Đam mê AI, Fact-check và an toàn thông tin.',
+    points: 540,
+    role: 'user',
+    rankTitle: 'Người kiểm chứng',
+    badges: [
+      {
+        id: 'b-fact-checker',
+        name: 'Fact Checker',
+        icon: '🏅',
+        description: 'Đã thực hiện hơn 10 lượt kiểm chứng.',
+        isUnlocked: true,
+        unlockedAt: '2026-08-25'
+      }
+    ],
+    factChecksCount: 16,
+    scenariosCompletedCount: 6,
+    quizAccuracy: 89,
+    createdAt: '2026-08-18'
   }
 ];
 
@@ -611,44 +751,155 @@ export class DatabaseService {
   // Lấy tất cả tài khoản (đồng bộ mật khẩu mặc định nếu chưa có)
   public static getAllAccounts(): User[] {
     const raw = localStorage.getItem(STORAGE_KEYS.ACCOUNTS);
+    let accounts: User[] = [];
     if (!raw) {
-      localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(INITIAL_ACCOUNTS));
-      return INITIAL_ACCOUNTS;
+      accounts = [...INITIAL_ACCOUNTS];
+    } else {
+      try {
+        accounts = JSON.parse(raw);
+        if (!Array.isArray(accounts)) {
+          accounts = [...INITIAL_ACCOUNTS];
+        }
+      } catch {
+        accounts = [...INITIAL_ACCOUNTS];
+      }
     }
-    try {
-      const accounts: User[] = JSON.parse(raw);
-      let changed = false;
-      for (const initAcc of INITIAL_ACCOUNTS) {
-        const found = accounts.find(a => a.id === initAcc.id || a.username === initAcc.username || (initAcc.role === 'admin' && a.role === 'admin'));
-        if (!found) {
-          accounts.unshift(initAcc);
+
+    let changed = false;
+
+    // 1. Luôn bảo đảm các tài khoản gốc tồn tại và admin có đầy đủ mật khẩu
+    for (const initAcc of INITIAL_ACCOUNTS) {
+      const found = accounts.find(a => a.id === initAcc.id || a.username.toLowerCase() === initAcc.username.toLowerCase() || (initAcc.role === 'admin' && a.role === 'admin'));
+      if (!found) {
+        accounts.push(initAcc);
+        changed = true;
+      } else {
+        if (initAcc.role === 'admin') {
+          found.username = 'admin';
+          found.password = 'TrustNet@Admin2026';
+          found.role = 'admin';
           changed = true;
-        } else {
-          if (initAcc.role === 'admin') {
-            found.username = 'admin';
-            found.password = 'TrustNet@Admin2026';
-            found.role = 'admin';
-            changed = true;
-          } else if (!found.password) {
-            found.password = initAcc.password;
-            changed = true;
+        } else if (!found.password) {
+          found.password = initAcc.password;
+          changed = true;
+        }
+      }
+    }
+
+    // 2. Tự động phục hồi tài khoản từ device_accounts nếu từng đăng nhập trên máy
+    try {
+      const deviceRaw = localStorage.getItem(STORAGE_KEYS.DEVICE_ACCOUNTS);
+      if (deviceRaw) {
+        const savedDevices: DeviceSavedAccount[] = JSON.parse(deviceRaw);
+        if (Array.isArray(savedDevices)) {
+          for (const d of savedDevices) {
+            if (d && d.username && !accounts.some(a => a.username.toLowerCase() === d.username.toLowerCase())) {
+              accounts.unshift({
+                id: d.id || 'u-' + Date.now(),
+                username: d.username,
+                name: d.name || d.username,
+                email: `${d.username}@trustnet.vn`,
+                avatar: d.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=250&q=80',
+                school: d.school || 'Trường THPT Số 1 Phan Đình Phùng',
+                className: d.className || 'Học sinh',
+                points: d.points || 150,
+                role: (d.role as any) || 'user',
+                rankTitle: 'Thành viên TrustNet',
+                badges: [],
+                factChecksCount: 0,
+                scenariosCompletedCount: 0,
+                quizAccuracy: 100,
+                createdAt: new Date().toISOString().split('T')[0],
+                password: '123456'
+              });
+              changed = true;
+            }
           }
         }
       }
-      for (const acc of accounts) {
-        if (!acc.password) {
-          acc.password = acc.role === 'admin' ? 'admin123' : '123456';
-          changed = true;
+    } catch {}
+
+    // 3. Đảm bảo mọi tài khoản đều có mật khẩu để Admin có thể xem và hỗ trợ
+    for (const acc of accounts) {
+      if (!acc.password) {
+        acc.password = acc.role === 'admin' ? 'TrustNet@Admin2026' : '123456';
+        changed = true;
+      }
+      if (!acc.createdAt) {
+        acc.createdAt = '2026-08-01';
+        changed = true;
+      }
+    }
+
+    if (changed || !raw) {
+      localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(accounts));
+    }
+    return accounts;
+  }
+
+  // Đồng bộ hai chiều với Server/Local file (đảm bảo admin thấy 100% mọi tài khoản đăng ký)
+  public static async syncAccountsWithServer(): Promise<User[]> {
+    try {
+      const localAccounts = this.getAllAccounts();
+      const res = await fetch('/api/accounts', {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.accounts)) {
+          const serverAccounts: User[] = data.accounts;
+          
+          // Map toàn bộ tài khoản
+          const accountMap = new Map<string, User>();
+          
+          // Nạp các tài khoản từ server trước
+          for (const acc of serverAccounts) {
+            if (acc && acc.username) {
+              accountMap.set(acc.username.toLowerCase(), acc);
+            }
+          }
+          
+          // Hợp nhất tài khoản local
+          const missingOnServer: User[] = [];
+          for (const acc of localAccounts) {
+            if (acc && acc.username) {
+              const key = acc.username.toLowerCase();
+              if (!accountMap.has(key)) {
+                accountMap.set(key, acc);
+                missingOnServer.push(acc);
+              }
+            }
+          }
+
+          const merged = Array.from(accountMap.values());
+          localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(merged));
+
+          // Gửi những tài khoản chỉ có ở local lên server lưu vĩnh viễn
+          if (missingOnServer.length > 0) {
+            fetch('/api/accounts', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ accounts: missingOnServer })
+            }).catch(() => {});
+          }
+
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('trustnet_accounts_updated', { detail: merged }));
+            try {
+              const bc = new BroadcastChannel('trustnet_accounts_channel');
+              bc.postMessage({ type: 'ACCOUNTS_SYNCED', count: merged.length });
+              bc.close();
+            } catch {}
+          }
+
+          return merged;
         }
       }
-      if (changed) {
-        localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(accounts));
-      }
-      return accounts;
-    } catch {
-      localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(INITIAL_ACCOUNTS));
-      return INITIAL_ACCOUNTS;
+    } catch (err) {
+      console.warn('[SYNC_ACCOUNTS] Server sync skipped:', err);
     }
+    return this.getAllAccounts();
   }
 
   // Lấy danh sách các tài khoản đã đăng nhập trước đây trên thiết bị này
@@ -913,11 +1164,30 @@ export class DatabaseService {
       password: data.password
     };
 
-    const updated = [newUser, ...accounts.filter(a => a.username !== newUser.username)];
+    const updated = [newUser, ...accounts.filter(a => a.username.toLowerCase() !== newUser.username.toLowerCase())];
     localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(updated));
     localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(newUser));
     localStorage.setItem(STORAGE_KEYS.IS_LOGGED_IN, 'true');
     this.saveDeviceAccount(newUser);
+
+    // Đồng bộ ngay lập tức lên server file
+    fetch('/api/accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newUser)
+    }).catch(e => console.warn('[REGISTER_SYNC] Server write failed:', e));
+
+    // Bắn thông báo cập nhật danh sách toàn hệ thống
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('trustnet_accounts_updated', { detail: updated }));
+      window.dispatchEvent(new Event('storage'));
+      try {
+        const bc = new BroadcastChannel('trustnet_accounts_channel');
+        bc.postMessage({ type: 'ACCOUNT_REGISTERED', user: newUser });
+        bc.close();
+      } catch {}
+    }
+
     return newUser;
   }
 
@@ -1190,16 +1460,98 @@ export class DatabaseService {
   // Admin xóa tài khoản người dùng vi phạm
   public static deleteUserAccount(userId: string): { success: boolean; accounts: User[]; error?: string } {
     const accounts = this.getAllAccounts();
-    const target = accounts.find(a => a.id === userId);
+    const target = accounts.find(a => a.id === userId || a.username === userId);
     if (!target) {
       return { success: false, accounts, error: 'Không tìm thấy tài khoản người dùng.' };
     }
     if (target.role === 'admin') {
       return { success: false, accounts, error: 'Không thể xóa tài khoản Quản trị viên hệ thống!' };
     }
-    const updated = accounts.filter(a => a.id !== userId);
+    const updated = accounts.filter(a => a.id !== userId && a.username !== userId);
     localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(updated));
+    this.removeDeviceAccount(userId);
+
+    // Đồng bộ xóa trên server
+    fetch('/api/accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'delete', id: userId })
+    }).catch(() => {});
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('trustnet_accounts_updated', { detail: updated }));
+      window.dispatchEvent(new Event('storage'));
+      try {
+        const bc = new BroadcastChannel('trustnet_accounts_channel');
+        bc.postMessage({ type: 'ACCOUNT_DELETED', userId });
+        bc.close();
+      } catch {}
+    }
+
     return { success: true, accounts: updated };
+  }
+
+  // Admin thay đổi vai trò tài khoản (Admin / Moderator / User)
+  public static updateUserRole(userId: string, newRole: 'user' | 'moderator' | 'admin'): { success: boolean; accounts: User[]; error?: string } {
+    const accounts = this.getAllAccounts();
+    const target = accounts.find(a => a.id === userId || a.username === userId);
+    if (!target) {
+      return { success: false, accounts, error: 'Không tìm thấy tài khoản người dùng.' };
+    }
+    if (target.username === 'admin' && newRole !== 'admin') {
+      return { success: false, accounts, error: 'Không thể hạ quyền của Quản trị viên hệ thống chính!' };
+    }
+    target.role = newRole;
+    if (newRole === 'admin') {
+      target.rankTitle = 'Quản Trị Viên (Admin)';
+    } else if (newRole === 'moderator') {
+      target.rankTitle = 'Kiểm Duyệt Viên (Moderator)';
+    } else {
+      if (target.rankTitle?.includes('Quản Trị') || target.rankTitle?.includes('Kiểm Duyệt')) {
+        target.rankTitle = 'Người kiểm chứng (Fact Checker)';
+      }
+    }
+
+    localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(accounts));
+    fetch('/api/accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(target)
+    }).catch(() => {});
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('trustnet_accounts_updated', { detail: accounts }));
+      window.dispatchEvent(new Event('storage'));
+    }
+
+    return { success: true, accounts };
+  }
+
+  // Admin đặt lại mật khẩu cho tài khoản người dùng
+  public static resetUserPassword(userId: string, newPass: string): { success: boolean; accounts: User[]; error?: string } {
+    if (!newPass || newPass.trim().length < 3) {
+      return { success: false, accounts: this.getAllAccounts(), error: 'Mật khẩu mới phải có ít nhất 3 ký tự!' };
+    }
+    const accounts = this.getAllAccounts();
+    const target = accounts.find(a => a.id === userId || a.username === userId);
+    if (!target) {
+      return { success: false, accounts, error: 'Không tìm thấy tài khoản người dùng.' };
+    }
+    target.password = newPass.trim();
+    localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(accounts));
+
+    fetch('/api/accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(target)
+    }).catch(() => {});
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('trustnet_accounts_updated', { detail: accounts }));
+      window.dispatchEvent(new Event('storage'));
+    }
+
+    return { success: true, accounts };
   }
 
   // Toggle Like Post (Thực tế: Quản lý danh sách likedBy, likesCount = likedBy.length)
