@@ -26,8 +26,12 @@ import { DatabaseService } from '../services/dbMock';
 import { OFFICIAL_PORTALS, OfficialPortal } from '../data/searchData';
 import { SearchResultItem } from '../types';
 
-export const SearchPage: React.FC = () => {
-  const [keyword, setKeyword] = useState('');
+interface SearchPageProps {
+  initialQuery?: string;
+}
+
+export const SearchPage: React.FC<SearchPageProps> = ({ initialQuery = '' }) => {
+  const [keyword, setKeyword] = useState(initialQuery);
   const [selectedPortal, setSelectedPortal] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -41,8 +45,15 @@ export const SearchPage: React.FC = () => {
   } | null>(null);
 
   const [results, setResults] = useState<SearchResultItem[]>(() => 
-    DatabaseService.getSearchResults('', 'all', 'all')
+    DatabaseService.getSearchResults(initialQuery, 'all', 'all')
   );
+
+  React.useEffect(() => {
+    if (initialQuery) {
+      setKeyword(initialQuery);
+      setResults(DatabaseService.getSearchResults(initialQuery, selectedCategory, selectedPortal));
+    }
+  }, [initialQuery, selectedCategory, selectedPortal]);
 
   // Lọc kết quả tìm kiếm khi thay đổi từ khóa, nguồn cổng hoặc danh mục
   const handlePerformSearch = (newKeyword: string, newPortal: string, newCategory: string) => {

@@ -453,11 +453,23 @@ const FactCheckResultView: React.FC<FactCheckResultViewProps> = ({ result, scrol
 interface Props {
   user: User;
   onUserUpdate: (u: User) => void;
+  initialClaim?: string;
 }
 
-export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate }) => {
-  const [inputText, setInputText] = useState('');
+export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate, initialClaim = '' }) => {
+  const [inputText, setInputText] = useState(initialClaim);
   const [sourceUrl, setSourceUrl] = useState('');
+
+  React.useEffect(() => {
+    if (initialClaim) {
+      if (initialClaim.startsWith('http://') || initialClaim.startsWith('https://')) {
+        setSourceUrl(initialClaim);
+        setInputText('');
+      } else {
+        setInputText(initialClaim);
+      }
+    }
+  }, [initialClaim]);
   const [inputMode, setInputMode] = useState<'text' | 'statement' | 'social_post' | 'url' | 'image'>('text');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisStep, setAnalysisStep] = useState('');

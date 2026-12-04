@@ -89,7 +89,7 @@ export const PostCard: React.FC<Props> = ({
   const ai = post.aiExplanation;
 
   return (
-    <article className="bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] rounded-3xl p-5 md:p-6 text-slate-900 dark:text-slate-100 relative overflow-hidden transition-all hover:-translate-y-0.5">
+    <article className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.07)] rounded-3xl p-5 md:p-6 text-slate-900 dark:text-slate-100 relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5">
       {/* Post Header: Author info & AI Badge */}
       <div className="flex items-start justify-between gap-3 mb-4">
         
@@ -97,7 +97,7 @@ export const PostCard: React.FC<Props> = ({
           <img
             src={post.author.avatar}
             alt={post.author.name}
-            className="w-10 h-10 md:w-11 md:h-11 rounded-full object-cover border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a]"
+            className="w-11 h-11 rounded-full object-cover border-2 border-slate-900/15 dark:border-slate-700"
           />
           <div>
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -107,11 +107,11 @@ export const PostCard: React.FC<Props> = ({
               {post.author.isVerifiedUser && (
                 <CheckCircle className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400 fill-blue-500/20" />
               )}
-              <span className="text-[11px] px-2 py-0.5 rounded-full bg-mint-100 dark:bg-slate-800/80 text-slate-900 dark:text-slate-300 border border-slate-900 dark:border-slate-700/60 font-bold">
+              <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-mint-100 dark:bg-slate-800 text-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-bold">
                 {post.author.rankTitle}
               </span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
+            <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 mt-0.5 font-medium">
               <span>@{post.author.username}</span>
               <span>•</span>
               <span 
@@ -168,12 +168,12 @@ export const PostCard: React.FC<Props> = ({
       )}
 
       {/* Expandable AI In-Depth Fact-Check Accordion */}
-      <div className="mb-4 rounded-2xl border-2 border-slate-900 bg-mint-50/60 dark:bg-slate-950/60 overflow-hidden shadow-[2px_2px_0_0_#0f172a]">
+      <div className="mb-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-mint-50/60 dark:bg-slate-950/60 overflow-hidden">
         <button
           type="button"
           onClick={() => setShowAiDetails(!showAiDetails)}
           aria-expanded={showAiDetails}
-          className="w-full min-h-[44px] flex items-center justify-between gap-3 px-4 py-3 text-left text-xs md:text-sm font-bold text-slate-900 dark:text-slate-200 hover:text-black dark:hover:text-white bg-mint-100/80 dark:bg-slate-900/60 hover:bg-mint-200/80 dark:hover:bg-slate-800 transition-colors border-b-2 border-slate-900 cursor-pointer"
+          className="w-full min-h-[44px] flex items-center justify-between gap-3 px-4 py-3 text-left text-xs md:text-sm font-bold text-slate-900 dark:text-slate-200 hover:text-black dark:hover:text-white bg-mint-100/70 dark:bg-slate-900/60 hover:bg-mint-200/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-2 min-w-0">
             <Sparkles className="w-4 h-4 text-blue-600 dark:text-indigo-400 shrink-0" />
@@ -194,18 +194,18 @@ export const PostCard: React.FC<Props> = ({
         </button>
 
         {showAiDetails && (
-          <div className="p-4 space-y-3.5 text-xs text-slate-800 dark:text-slate-300 animate-in fade-in duration-200">
+          <div className="p-4 space-y-3.5 text-xs text-slate-800 dark:text-slate-300 border-t border-slate-200 dark:border-slate-800 animate-in fade-in duration-200">
             
             {/* Reasoning */}
-            <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900/80 border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a]">
+            <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
               <span className="font-black text-slate-900 dark:text-slate-200 block mb-1">🔍 Phân tích của AI:</span>
-              <p className="text-slate-700 dark:text-slate-300 leading-relaxed font-medium">{ai.reasoning}</p>
+              <p className="text-slate-700 dark:text-slate-300 leading-relaxed font-medium prose-readable">{ai.reasoning}</p>
             </div>
 
             {/* Claims Breakdown */}
             {ai.claims && ai.claims.length > 0 && (
               <div>
-                <span className="font-black text-slate-800 dark:text-slate-400 block mb-1">📌 Các luận điểm (Claims) được kiểm tra:</span>
+                <span className="font-black text-slate-800 dark:text-slate-300 block mb-1">📌 Các luận điểm (Claims) được kiểm tra:</span>
                 <ul className="space-y-1 list-disc list-inside text-slate-700 dark:text-slate-300 font-medium">
                   {ai.claims.map((claim, idx) => (
                     <li key={idx} className="leading-snug">{claim}</li>
@@ -216,7 +216,7 @@ export const PostCard: React.FC<Props> = ({
 
             {/* Supporting or Refuting Evidence */}
             {ai.supportingEvidence && ai.supportingEvidence.length > 0 && (
-              <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/20 border-2 border-slate-900 text-emerald-950 dark:text-emerald-300 shadow-[2px_2px_0_0_#0f172a]">
+              <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/50 text-emerald-950 dark:text-emerald-300">
                 <span className="font-black block mb-1">✅ Bằng chứng hỗ trợ:</span>
                 <ul className="list-disc list-inside space-y-0.5 font-medium">
                   {ai.supportingEvidence.map((item, idx) => (
@@ -227,7 +227,7 @@ export const PostCard: React.FC<Props> = ({
             )}
 
             {ai.refutingEvidence && ai.refutingEvidence.length > 0 && (
-              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/20 border-2 border-slate-900 text-rose-950 dark:text-rose-300 shadow-[2px_2px_0_0_#0f172a]">
+              <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800/50 text-rose-950 dark:text-rose-300">
                 <span className="font-black block mb-1">❌ Bằng chứng mâu thuẫn / Cảnh báo:</span>
                 <ul className="list-disc list-inside space-y-0.5 font-medium">
                   {ai.refutingEvidence.map((item, idx) => (
@@ -242,7 +242,7 @@ export const PostCard: React.FC<Props> = ({
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-black text-orange-700 dark:text-orange-400">⚠️ Từ ngữ giật gân phát hiện:</span>
                 {ai.misleadingTerms.map((term, idx) => (
-                  <span key={idx} className="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-900 dark:bg-orange-500/10 dark:text-orange-300 border border-slate-900 font-bold text-[11px] shadow-[1px_1px_0_0_#0f172a]">
+                  <span key={idx} className="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-900 dark:bg-orange-500/10 dark:text-orange-300 border border-orange-300 dark:border-orange-500/30 font-bold text-[11px]">
                     "{term}"
                   </span>
                 ))}
@@ -252,7 +252,7 @@ export const PostCard: React.FC<Props> = ({
             {/* Sources Reference */}
             {ai.sources && ai.sources.length > 0 && (
               <div>
-                <span className="font-black text-slate-800 dark:text-slate-400 block mb-1">🌐 Nguồn tham khảo đối chiếu:</span>
+                <span className="font-black text-slate-800 dark:text-slate-300 block mb-1">🌐 Nguồn tham khảo đối chiếu:</span>
                 <div className="flex flex-wrap gap-2">
                   {ai.sources.map((s, idx) => (
                     <a
@@ -260,7 +260,7 @@ export const PostCard: React.FC<Props> = ({
                       href={s.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-mint-100 text-blue-700 dark:text-indigo-300 border-2 border-slate-900 text-[11px] font-bold shadow-[2px_2px_0_0_#0f172a] transition-all"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-mint-100 text-blue-700 dark:text-indigo-300 border border-slate-200 dark:border-slate-700 text-[11px] font-bold transition-all"
                     >
                       <ExternalLink className="w-3 h-3" />
                       <span>{s.title}</span>
@@ -271,7 +271,7 @@ export const PostCard: React.FC<Props> = ({
             )}
 
             {/* Recommendation Footer */}
-            <div className="text-[11px] font-bold text-slate-700 dark:text-slate-400 italic pt-2 border-t-2 border-slate-900/40">
+            <div className="text-[11px] font-bold text-slate-700 dark:text-slate-400 italic pt-2 border-t border-slate-200 dark:border-slate-800">
               💡 Khuyến nghị người đọc: {ai.recommendation}
             </div>
 
@@ -280,7 +280,7 @@ export const PostCard: React.FC<Props> = ({
       </div>
 
       {/* Interactions Action Bar (Touch target >= 44x44px) */}
-      <div className="flex items-center justify-between gap-1 pt-3 border-t-2 border-slate-900/80 dark:border-slate-800 text-xs md:text-sm text-slate-700 dark:text-slate-300 font-bold">
+      <div className="flex items-center justify-between gap-1 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs md:text-sm text-slate-700 dark:text-slate-300 font-bold">
         
         {/* Like */}
         <button

@@ -22,6 +22,8 @@ export function App() {
   const [activeTab, setActiveTab] = useState<string>('feed');
   const [isDark, setIsDark] = useState<boolean>(false);
   const [isAdminMode, setIsAdminMode] = useState<boolean>(false);
+  const [globalSearchQuery, setGlobalSearchQuery] = useState<string>('');
+  const [quickClaimText, setQuickClaimText] = useState<string>('');
 
   // Sync dark mode class with root html
   useEffect(() => {
@@ -46,6 +48,16 @@ export function App() {
     setIsLoggedIn(false);
   };
 
+  const handleGlobalSearch = (query: string) => {
+    setGlobalSearchQuery(query);
+    setActiveTab('search');
+  };
+
+  const handleQuickFactCheck = (claim: string) => {
+    setQuickClaimText(claim);
+    setActiveTab('factcheck');
+  };
+
   // Nếu người dùng chưa đăng nhập, bắt buộc hiển thị màn hình Đăng nhập / Tạo tài khoản
   if (!isLoggedIn) {
     return (
@@ -58,11 +70,11 @@ export function App() {
   }
 
   return (
-    <div className={`min-h-screen transition-colors ${
+    <div className={`min-h-screen flex transition-colors ${
       isDark ? 'bg-slate-950 text-slate-100' : 'text-slate-900'
     }`} style={!isDark ? {
       backgroundColor: '#ccfbf1',
-      backgroundImage: 'linear-gradient(rgba(37,99,235,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.07) 1px, transparent 1px)',
+      backgroundImage: 'linear-gradient(rgba(37,99,235,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.06) 1px, transparent 1px)',
       backgroundSize: '32px 32px'
     } : {}}>
       
@@ -75,36 +87,36 @@ export function App() {
         </div>
       )}
 
-      {/* Main Top Navbar */}
-      <Navbar
-        user={currentUser}
+      {/* Left Fixed Full-Height Desktop Sidebar (Spacious Reference Architecture) */}
+      <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        isDark={isDark}
-        setIsDark={setIsDark}
         isAdminMode={isAdminMode}
-        setIsAdminMode={setIsAdminMode}
+        user={currentUser}
         onLogout={handleLogout}
       />
 
-      {/* Main Layout Container (8px spacing system, 60-30-10 color balance) */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-6 lg:gap-8 relative z-10">
-        
-        {/* Left Desktop Sidebar */}
-        <Sidebar
+      {/* Right Workspace Column: Sticky Topbar + Spacious Main Canvas */}
+      <div className="flex-1 flex flex-col min-w-0 relative z-10">
+        <Navbar
+          user={currentUser}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
+          isDark={isDark}
+          setIsDark={setIsDark}
           isAdminMode={isAdminMode}
-          user={currentUser}
+          setIsAdminMode={setIsAdminMode}
+          onLogout={handleLogout}
+          onGlobalSearch={handleGlobalSearch}
         />
 
-        {/* Dynamic Main Page Content */}
-        <main className="flex-1 py-6 md:py-8 pb-24 md:pb-10 min-w-0">
+        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-6 md:py-8 pb-24 md:pb-12 min-w-0">
           {activeTab === 'feed' && (
             <HomeFeed
               user={currentUser}
               onUserUpdate={handleUserUpdate}
               setActiveTab={setActiveTab}
+              onQuickFactCheck={handleQuickFactCheck}
             />
           )}
 
@@ -118,11 +130,12 @@ export function App() {
             <FactCheckPage
               user={currentUser}
               onUserUpdate={handleUserUpdate}
+              initialClaim={quickClaimText}
             />
           )}
 
           {activeTab === 'search' && (
-            <SearchPage />
+            <SearchPage initialQuery={globalSearchQuery} />
           )}
 
           {activeTab === 'academy' && (
