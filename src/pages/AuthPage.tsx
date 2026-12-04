@@ -34,35 +34,35 @@ interface Props {
 
 const AVATAR_PRESETS = [
   {
-    label: 'Nam sinh CÃ´ng nghá»‡ (DÅ©ng)',
+    label: 'Nam sinh Công nghệ (Dũng)',
     url: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=250&q=80',
   },
   {
-    label: 'Ná»¯ sinh NÄƒng Ä‘á»™ng (TrÃ¢m)',
+    label: 'Nữ sinh Năng động (Trâm)',
     url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80',
   },
   {
-    label: 'Admin / Hiá»‡p sÄ© sá»‘',
+    label: 'Admin / Hiệp sĩ số',
     url: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=250&q=80',
   },
   {
-    label: 'Nam sinh TrÃ­ thá»©c',
+    label: 'Nam sinh Trí thức',
     url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80',
   },
   {
-    label: 'Ná»¯ sinh SÃ¡ng táº¡o',
+    label: 'Nữ sinh Sáng tạo',
     url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=250&q=80',
   },
   {
-    label: 'NhÃ  phÃ¢n tÃ­ch Fact-Check',
+    label: 'Nhà phân tích Fact-Check',
     url: 'https://images.unsplash.com/photo-1628157582853-a796fa650a6a?auto=format&fit=crop&w=250&q=80',
   },
   {
-    label: 'Äáº¡i sá»© ÄoÃ n TrÆ°á»ng',
+    label: 'Đại sứ Đoàn Trường',
     url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=250&q=80',
   },
   {
-    label: 'Chiáº¿n binh An ninh máº¡ng',
+    label: 'Chiến binh An ninh mạng',
     url: 'https://images.unsplash.com/photo-1566492031773-4f4e44671857?auto=format&fit=crop&w=250&q=80',
   },
 ];
@@ -77,10 +77,10 @@ export const AuthPage: React.FC<Props> = ({ onLoginSuccess, isDark, setIsDark })
   const [loginError, setLoginError] = useState<string | null>(null);
   const loginPasswordInputRef = useRef<HTMLInputElement>(null);
 
-  // Danh sÃ¡ch cÃ¡c tÃ i khoáº£n Ä‘Ã£ Ä‘Äƒng nháº­p trÆ°á»›c Ä‘Ã¢y trÃªn thiáº¿t bá»‹ nÃ y (Local storage cá»§a thiáº¿t bá»‹)
+  // Danh sách các tài khoản đã đăng nhập trước đây trên thiết bị này (Local storage của thiết bị)
   const [deviceAccounts, setDeviceAccounts] = useState<DeviceSavedAccount[]>(() => DatabaseService.getDeviceAccounts());
 
-  // Chá»n nhanh tÃ i khoáº£n Ä‘Ã£ lÆ°u trÃªn thiáº¿t bá»‹
+  // Chọn nhanh tài khoản đã lưu trên thiết bị
   const handleSelectDeviceAccount = (acc: DeviceSavedAccount) => {
     setLoginIdentifier(acc.username);
     setLoginPassword('');
@@ -90,7 +90,7 @@ export const AuthPage: React.FC<Props> = ({ onLoginSuccess, isDark, setIsDark })
     }, 50);
   };
 
-  // XÃ³a tÃ i khoáº£n khá»i bá»™ nhá»› thiáº¿t bá»‹ nÃ y
+  // Xóa tài khoản khỏi bộ nhớ thiết bị này
   const handleRemoveDeviceAccount = (id: string) => {
     const updated = DatabaseService.removeDeviceAccount(id);
     setDeviceAccounts(updated);
@@ -106,13 +106,13 @@ export const AuthPage: React.FC<Props> = ({ onLoginSuccess, isDark, setIsDark })
   const [regPassword, setRegPassword] = useState('');
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
   const [showRegPassword, setShowRegPassword] = useState(false);
-  const [regSchool, setRegSchool] = useState('TrÆ°á»ng THPT Sá»‘ 1 Phan ÄÃ¬nh PhÃ¹ng');
-  const [regClass, setRegClass] = useState('Lá»›p 11A1');
+  const [regSchool, setRegSchool] = useState('Trường THPT Số 1 Phan Đình Phùng');
+  const [regClass, setRegClass] = useState('Lớp 11A1');
   const [regAvatar, setRegAvatar] = useState(AVATAR_PRESETS[0].url);
   const [regAgreed, setRegAgreed] = useState(true);
   const [regError, setRegError] = useState<string | null>(null);
 
-  // File upload ref vÃ  handler cho áº£nh tá»« thiáº¿t bá»‹
+  // File upload ref và handler cho ảnh từ thiết bị
   const regAvatarFileInputRef = useRef<HTMLInputElement>(null);
   const [isUploadingRegAvatar, setIsUploadingRegAvatar] = useState(false);
 
@@ -125,72 +125,72 @@ export const AuthPage: React.FC<Props> = ({ onLoginSuccess, isDark, setIsDark })
       setRegAvatar(dataUrl);
       setRegError(null);
     } catch (err: any) {
-      setRegError(err.message || 'Lá»—i khi táº£i áº£nh tá»« thiáº¿t bá»‹');
+      setRegError(err.message || 'Lỗi khi tải ảnh từ thiết bị');
     } finally {
       setIsUploadingRegAvatar(false);
       if (e.target) e.target.value = '';
     }
   };
 
-  // Submit Sign In - Báº®T BUá»˜C nháº­p Ä‘Ãºng tÃ i khoáº£n vÃ  Ä‘Ãºng máº­t kháº©u
+  // Submit Sign In - BẮT BUỘC nhập đúng tài khoản và đúng mật khẩu
   const handleLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError(null);
     if (!loginIdentifier.trim()) {
-      setLoginError('Vui lÃ²ng nháº­p tÃªn ngÆ°á»i dÃ¹ng (@username) hoáº·c email');
+      setLoginError('Vui lòng nhập tên người dùng (@username) hoặc email');
       return;
     }
     if (!loginPassword.trim()) {
-      setLoginError('Vui lÃ²ng nháº­p máº­t kháº©u Ä‘á»ƒ báº£o vá»‡ thÃ´ng tin cÃ¡ nhÃ¢n!');
+      setLoginError('Vui lòng nhập mật khẩu để bảo vệ thông tin cá nhân!');
       return;
     }
     const res = DatabaseService.loginSecure(loginIdentifier.trim(), loginPassword);
     if (!res.success || !res.user) {
-      setLoginError(res.error || 'TÃ i khoáº£n hoáº·c máº­t kháº©u khÃ´ng chÃ­nh xÃ¡c! Vui lÃ²ng kiá»ƒm tra láº¡i.');
+      setLoginError(res.error || 'Tài khoản hoặc mật khẩu không chính xác! Vui lòng kiểm tra lại.');
       return;
     }
     setDeviceAccounts(DatabaseService.getDeviceAccounts());
     onLoginSuccess(res.user);
   };
 
-  // Submit Sign Up - Báº¯t buá»™c máº­t kháº©u & xÃ¡c nháº­n máº­t kháº©u
+  // Submit Sign Up - Bắt buộc mật khẩu & xác nhận mật khẩu
   const handleRegisterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setRegError(null);
     if (!regName.trim()) {
-      setRegError('Vui lÃ²ng nháº­p há» vÃ  tÃªn cá»§a báº¡n');
+      setRegError('Vui lòng nhập họ và tên của bạn');
       return;
     }
     if (!regPassword.trim()) {
-      setRegError('Vui lÃ²ng thiáº¿t láº­p máº­t kháº©u Ä‘á»ƒ báº£o vá»‡ tÃ i khoáº£n cÃ¡ nhÃ¢n!');
+      setRegError('Vui lòng thiết lập mật khẩu để bảo vệ tài khoản cá nhân!');
       return;
     }
     if (regPassword.length < 3) {
-      setRegError('Máº­t kháº©u pháº£i cÃ³ Ä‘á»™ dÃ i tá»« 3 kÃ½ tá»± trá»Ÿ lÃªn!');
+      setRegError('Mật khẩu phải có độ dài từ 3 ký tự trở lên!');
       return;
     }
     if (regPassword !== regConfirmPassword) {
-      setRegError('Máº­t kháº©u xÃ¡c nháº­n khÃ´ng khá»›p! Vui lÃ²ng nháº­p láº¡i chÃ­nh xÃ¡c.');
+      setRegError('Mật khẩu xác nhận không khớp! Vui lòng nhập lại chính xác.');
       return;
     }
     if (!regAgreed) {
-      setRegError('Vui lÃ²ng Ä‘á»“ng Ã½ vá»›i cam káº¿t cÃ´ng dÃ¢n sá»‘ vÄƒn minh');
+      setRegError('Vui lòng đồng ý với cam kết công dân số văn minh');
       return;
     }
 
     const cleanUsername = regUsername.trim() || `user_${Date.now().toString().slice(-4)}`;
     if (cleanUsername.toLowerCase() === 'admin' || cleanUsername.toLowerCase() === 'trustnet_admin' || cleanUsername.toLowerCase().includes('admin')) {
-      setRegError('TÃªn ngÆ°á»i dÃ¹ng "admin" Ä‘Æ°á»£c báº£o lÆ°u riÃªng cho Quáº£n trá»‹ viÃªn há»‡ thá»‘ng!');
+      setRegError('Tên người dùng "admin" được bảo lưu riêng cho Quản trị viên hệ thống!');
       return;
     }
     const user = DatabaseService.registerUser({
       name: regName.trim(),
       username: cleanUsername,
       password: regPassword.trim(),
-      school: regSchool.trim() || 'TrÆ°á»ng THPT Sá»‘ 1 Phan ÄÃ¬nh PhÃ¹ng',
-      className: regClass.trim() || 'Há»c sinh',
+      school: regSchool.trim() || 'Trường THPT Số 1 Phan Đình Phùng',
+      className: regClass.trim() || 'Học sinh',
       avatar: regAvatar,
-      bio: 'ThÃ nh viÃªn má»›i tÃ­ch cá»±c tham gia máº¡ng xÃ£ há»™i kiá»ƒm chá»©ng TrustNet.'
+      bio: 'Thành viên mới tích cực tham gia mạng xã hội kiểm chứng TrustNet.'
     });
 
     onLoginSuccess(user);

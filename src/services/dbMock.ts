@@ -762,6 +762,87 @@ const INITIAL_REPORTS: ReportItem[] = [
 ];
 
 /**
+ * Khắc phục lỗi font UTF-8 bị lưu nhầm dạng Latin-1/Windows-1252 (mojibake)
+ * cho các tài khoản đã đăng ký trước đây.
+ */
+const CP1252_REVERSE: Record<number, number> = {
+  0x20ac: 0x80, 0x201a: 0x82, 0x0192: 0x83, 0x201e: 0x84, 0x2026: 0x85,
+  0x2020: 0x86, 0x2021: 0x87, 0x02c6: 0x88, 0x2030: 0x89, 0x0160: 0x8a,
+  0x2039: 0x8b, 0x0152: 0x8c, 0x017d: 0x8e, 0x2018: 0x91, 0x2019: 0x92,
+  0x201c: 0x93, 0x201d: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97,
+  0x02dc: 0x98, 0x2122: 0x99, 0x0161: 0x9a, 0x203a: 0x9b, 0x0153: 0x9c,
+  0x017e: 0x9e, 0x0178: 0x9f
+};
+
+function repairMojibakeText(input?: string): string | undefined {
+  if (!input || typeof input !== 'string') return input;
+  if (!/(Ã|Æ°|á»|áº|Ä\s|Ä‘|â€|Å)/.test(input)) return input;
+
+  const knownMap: Array<[RegExp, string]> = [
+    [/ThÃ[\s\u00a0]nh viÃªn má»›i tÃ­ch cá»±c tham gia máº¡ng xÃ£ há»™i kiá»ƒm chá»©ng TrustNet\./gi, 'Thành viên mới tích cực tham gia mạng xã hội kiểm chứng TrustNet.'],
+    [/TrÆ°á»[\s\u00a0]ng THPT Sá»‘ 1 Phan Ä[\s\u00a0]Ã¬nh PhÃ¹ng/gi, 'Trường THPT Số 1 Phan Đình Phùng'],
+    [/Lá»›p\s*11A1/gi, 'Lớp 11A1'],
+    [/Lá»›p/gi, 'Lớp'],
+    [/Há»[\s\u00a0]c sinh/gi, 'Học sinh'],
+    [/TrÆ°á»[\s\u00a0]ng/gi, 'Trường'],
+  ];
+
+  let out = input;
+  for (const [pattern, replacement] of knownMap) {
+    out = out.replace(pattern, replacement);
+  }
+
+  if (/(Ã|Æ°|á»|áº|Ä|â€|Å)/.test(out)) {
+    try {
+      const bytes = new Uint8Array(out.length);
+      let valid = true;
+      for (let i = 0; i < out.length; i++) {
+        const code = out.charCodeAt(i);
+        if (code <= 0xff) {
+          bytes[i] = code;
+        } else if (CP1252_REVERSE[code] !== undefined) {
+          bytes[i] = CP1252_REVERSE[code];
+        } else {
+          valid = false;
+          break;
+        }
+      }
+      if (valid) {
+        const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+        if (decoded) out = decoded;
+      }
+    } catch {
+      // Giữ nguyên bản đã sửa theo danh sách nếu có byte mất mát
+    }
+  }
+
+  return out;
+}
+
+function sanitizeUserRecord(acc: User): { user: User; modified: boolean } {
+  let modified = false;
+  const fields: Array<keyof Pick<User, 'name' | 'school' | 'className' | 'bio' | 'rankTitle'>> = [
+    'name',
+    'school',
+    'className',
+    'bio',
+    'rankTitle'
+  ];
+  const copy: User = { ...acc };
+  for (const key of fields) {
+    const val = copy[key];
+    if (typeof val === 'string') {
+      const fixed = repairMojibakeText(val);
+      if (fixed !== undefined && fixed !== val) {
+        copy[key] = fixed;
+        modified = true;
+      }
+    }
+  }
+  return { user: copy, modified };
+}
+
+/**
  * Service quản lý CSDL LocalStorage mô phỏng
  */
 export class DatabaseService {
@@ -852,14 +933,20 @@ export class DatabaseService {
       }
     } catch {}
 
-    // 3. Đảm bảo mọi tài khoản đều có mật khẩu để Admin có thể xem và hỗ trợ
-    for (const acc of accounts) {
+    // 3. Đảm bảo mọi tài khoản đều có mật khẩu và sửa lỗi encoding tiếng Việt nếu có
+    for (let i = 0; i < accounts.length; i++) {
+      const acc = accounts[i];
       if (!acc.password) {
         acc.password = acc.role === 'admin' ? 'TrustNet@Admin2026' : '123456';
         changed = true;
       }
       if (!acc.createdAt) {
         acc.createdAt = '2026-08-01';
+        changed = true;
+      }
+      const repaired = sanitizeUserRecord(acc);
+      if (repaired.modified) {
+        accounts[i] = repaired.user;
         changed = true;
       }
     }
@@ -1000,10 +1087,10 @@ export class DatabaseService {
           // Map toàn bộ tài khoản
           const accountMap = new Map<string, User>();
           
-          // Nạp các tài khoản từ server trước
+          // Nạp các tài khoản từ server trước (tự động sửa lỗi encoding nếu có)
           for (const acc of serverAccounts) {
             if (acc && acc.username) {
-              accountMap.set(acc.username.toLowerCase(), acc);
+              accountMap.set(acc.username.toLowerCase(), sanitizeUserRecord(acc).user);
             }
           }
           
@@ -1078,7 +1165,22 @@ export class DatabaseService {
       return [];
     }
     try {
-      return JSON.parse(raw);
+      const list: DeviceSavedAccount[] = JSON.parse(raw);
+      let changed = false;
+      const repairedList = list.map((d) => {
+        const name = repairMojibakeText(d.name) || d.name;
+        const school = repairMojibakeText(d.school);
+        const className = repairMojibakeText(d.className);
+        if (name !== d.name || school !== d.school || className !== d.className) {
+          changed = true;
+          return { ...d, name, school, className };
+        }
+        return d;
+      });
+      if (changed) {
+        localStorage.setItem(STORAGE_KEYS.DEVICE_ACCOUNTS, JSON.stringify(repairedList));
+      }
+      return repairedList;
     } catch {
       return [];
     }
@@ -1433,7 +1535,12 @@ export class DatabaseService {
       return DEFAULT_USER;
     }
     try {
-      return JSON.parse(raw);
+      const parsed: User = JSON.parse(raw);
+      const repaired = sanitizeUserRecord(parsed);
+      if (repaired.modified) {
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(repaired.user));
+      }
+      return repaired.user;
     } catch {
       localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(DEFAULT_USER));
       return DEFAULT_USER;
