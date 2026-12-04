@@ -283,3 +283,220 @@ html:not(.dark) .glass-panel {
   animation-delay: 0.3s;
 }
 
+/* ============================================================
+   PEAK MOTION SYSTEM (GPU-accelerated Spring & Choreography)
+   ============================================================ */
+:root {
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 1. Page / Tab Enter Choreography */
+@keyframes page-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.motion-page-enter {
+  animation: page-enter 0.42s var(--ease-spring) both;
+  will-change: transform, opacity;
+}
+
+/* 2. Staggered Card Reveal */
+@keyframes card-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.motion-reveal {
+  animation: card-reveal 0.48s var(--ease-spring) both;
+  will-change: transform, opacity;
+}
+
+.motion-stagger-1 { animation-delay: 45ms; }
+.motion-stagger-2 { animation-delay: 90ms; }
+.motion-stagger-3 { animation-delay: 135ms; }
+.motion-stagger-4 { animation-delay: 180ms; }
+.motion-stagger-5 { animation-delay: 225ms; }
+.motion-stagger-6 { animation-delay: 270ms; }
+
+/* 3. Interactive Card Lift + Subtle Elevation */
+.motion-card {
+  transition:
+    transform 0.32s var(--ease-spring),
+    box-shadow 0.32s var(--ease-spring),
+    border-color 0.25s ease;
+}
+
+.motion-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px -8px rgba(15, 23, 42, 0.14);
+}
+
+.dark .motion-card:hover {
+  box-shadow: 0 16px 36px -8px rgba(2, 6, 23, 0.65);
+}
+
+/* 4. Tactile Spring Button + Gloss Shine Sweep */
+.motion-btn {
+  transition:
+    transform 0.26s var(--ease-bounce),
+    box-shadow 0.24s var(--ease-spring),
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.motion-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.motion-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
+}
+
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 45%;
+  height: 200%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 100%
+  );
+  transform: skewX(-22deg);
+  pointer-events: none;
+  transition: left 0.65s var(--ease-spring);
+}
+
+.btn-shine:hover::after {
+  left: 135%;
+}
+
+/* 5. Progress Bar Gloss Shimmer */
+@keyframes progress-gloss {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+
+.motion-progress-bar {
+  position: relative;
+  overflow: hidden;
+  transition: width 0.85s var(--ease-spring);
+}
+
+.motion-progress-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
+  animation: progress-gloss 2.4s ease-in-out infinite;
+}
+
+/* 6. Gentle Mascot Levitation */
+@keyframes float-gentle {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(1.5deg); }
+}
+
+.motion-float-gentle {
+  animation: float-gentle 4.5s ease-in-out infinite;
+}
+
+/* 7. Heart / Like & Bookmark Pop */
+@keyframes micro-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.38) rotate(-8deg); }
+  70% { transform: scale(0.92) rotate(4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.animate-micro-pop {
+  animation: micro-pop 0.42s var(--ease-bounce);
+}
+
+/* 8. Modal & Dropdown Spring Entrance */
+@keyframes modal-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.motion-modal-backdrop {
+  animation: modal-backdrop-in 0.22s ease-out both;
+}
+
+.motion-modal-panel {
+  animation: modal-panel-in 0.32s var(--ease-bounce) both;
+}
+
+/* 9. Subtle Bell Wiggle on Unread */
+@keyframes bell-ring {
+  0%, 82%, 100% { transform: rotate(0deg); }
+  86% { transform: rotate(14deg); }
+  90% { transform: rotate(-12deg); }
+  94% { transform: rotate(8deg); }
+  98% { transform: rotate(-4deg); }
+}
+
+.motion-bell-ring {
+  animation: bell-ring 4.2s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+/* 10. Respect User Reduced Motion Preference */
+@media (prefers-reduced-motion: reduce) {
+  .motion-page-enter,
+  .motion-reveal,
+  .motion-float-gentle,
+  .motion-progress-bar::after,
+  .animate-micro-pop,
+  .motion-modal-backdrop,
+  .motion-modal-panel,
+  .motion-bell-ring {
+    animation: none !important;
+  }
+
+  .motion-card,
+  .motion-btn,
+  .btn-shine::after {
+    transition: none !important;
+  }
+}
+

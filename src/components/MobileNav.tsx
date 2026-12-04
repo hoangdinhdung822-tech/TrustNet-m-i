@@ -30,10 +30,10 @@ export const MobileNav: React.FC<Props> = ({ activeTab, setActiveTab }) => {
               type="button"
               onClick={() => setActiveTab(tab.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`min-h-[48px] min-w-[56px] flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-200 ease-in-out border-2 cursor-pointer ${
+              className={`min-h-[48px] min-w-[56px] flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl motion-btn border-2 cursor-pointer ${
                 isActive
-                  ? 'text-white bg-blue-600 border-slate-900 shadow-hard-sm'
-                  : 'text-slate-700 dark:text-slate-300 border-transparent hover:border-slate-300 dark:hover:border-slate-700 hover:bg-mint-100 dark:hover:bg-slate-900/60 active:scale-95'
+                  ? 'text-white bg-blue-600 border-slate-900 shadow-hard-sm -translate-y-0.5 scale-[1.03]'
+                  : 'text-slate-700 dark:text-slate-300 border-transparent hover:border-slate-300 dark:hover:border-slate-700 hover:bg-mint-100 dark:hover:bg-slate-900/60'
               }`}
             >
               <Icon className="w-5 h-5" />

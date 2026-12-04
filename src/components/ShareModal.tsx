@@ -137,8 +137,8 @@ Nội dung: "${post.content.length > 120 ? post.content.slice(0, 117) + '...' : 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="w-full max-w-lg bg-white dark:bg-slate-900 border-2 border-slate-900 rounded-3xl p-5 md:p-6 shadow-[6px_6px_0_0_#0f172a] relative text-slate-900 dark:text-slate-100 max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md motion-modal-backdrop">
+      <div className="w-full max-w-lg bg-white dark:bg-slate-900 border-2 border-slate-900 rounded-3xl p-5 md:p-6 shadow-[6px_6px_0_0_#0f172a] relative text-slate-900 dark:text-slate-100 max-h-[92vh] flex flex-col motion-modal-panel">
         
         {/* Toast confirmation */}
         {sharedToast && (

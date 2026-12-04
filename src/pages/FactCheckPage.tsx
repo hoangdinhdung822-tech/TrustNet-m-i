@@ -26,6 +26,7 @@ import { AiVerificationService } from '../services/aiService';
 import { DatabaseService } from '../services/dbMock';
 import { AiVerificationResult, FactCheckRecord, User } from '../types';
 import { AiStatusBadge } from '../components/AiStatusBadge';
+import { AnimatedNumber } from '../components/AnimatedNumber';
 import { FRONTEND_GEMINI_CONFIG } from '../config/geminiConfig';
 
 interface FactCheckResultViewProps {
@@ -102,7 +103,7 @@ const FactCheckResultView: React.FC<FactCheckResultViewProps> = ({ result, scrol
               isTrue ? 'text-emerald-600 dark:text-emerald-400' :
               isMisleading ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-slate-400'
             }`}>
-              {credibilityScore}<span className="text-xs font-normal text-slate-600 dark:text-slate-500">/100</span>
+              <AnimatedNumber value={credibilityScore} /><span className="text-xs font-normal text-slate-600 dark:text-slate-500">/100</span>
             </span>
           </div>
           <div className="text-[11px] text-slate-800 dark:text-slate-300 max-w-[155px] leading-tight space-y-0.5">
@@ -777,7 +778,7 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate, initialClai
             type="button"
             onClick={handleRunCheck}
             disabled={(!inputText.trim() && !sourceUrl.trim()) || isAnalyzing}
-            className="min-h-[44px] flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-black text-xs md:text-sm border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-all duration-200 ease-in-out cursor-pointer"
+            className="min-h-[44px] flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-black text-xs md:text-sm border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] motion-btn btn-shine cursor-pointer"
           >
             {isAnalyzing ? (
               <>
@@ -865,8 +866,8 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate, initialClai
 
       {/* Gemini Settings Modal */}
       {isSettingsOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="w-full max-w-lg bg-white dark:bg-slate-900 border-2 border-slate-900 rounded-3xl p-6 shadow-[6px_6px_0_0_#0f172a] relative text-slate-900 dark:text-slate-100 space-y-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md motion-modal-backdrop">
+          <div className="w-full max-w-lg bg-white dark:bg-slate-900 border-2 border-slate-900 rounded-3xl p-6 shadow-[6px_6px_0_0_#0f172a] relative text-slate-900 dark:text-slate-100 space-y-5 motion-modal-panel">
             
             <div className="flex items-start justify-between pb-3 border-b-2 border-slate-900">
               <div className="flex items-center gap-3">

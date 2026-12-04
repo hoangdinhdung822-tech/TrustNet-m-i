@@ -82,15 +82,15 @@ export const Sidebar: React.FC<Props> = ({ activeTab, setActiveTab, user, onLogo
               type="button"
               onClick={() => setActiveTab(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-sm transition-all duration-200 ease-in-out group cursor-pointer border ${
+              className={`w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-sm motion-btn group cursor-pointer border ${
                 isActive
                   ? 'bg-blue-600 text-white border-slate-900 shadow-[3px_3px_0_0_#0f172a]'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-transparent hover:bg-mint-100/80 dark:hover:bg-slate-900 border-transparent'
+                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-transparent hover:bg-mint-100/80 dark:hover:bg-slate-900 border-transparent hover:translate-x-0.5'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
                 <Icon
-                  className={`w-[18px] h-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110 ${
+                  className={`w-[18px] h-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3 ${
                     isActive
                       ? 'text-white'
                       : 'text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-cyan-400'

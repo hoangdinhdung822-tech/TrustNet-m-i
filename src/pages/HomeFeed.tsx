@@ -16,6 +16,7 @@ import { Post, User, Scenario } from '../types';
 import { PostCard } from '../components/PostCard';
 import { CreatePostModal } from '../components/CreatePostModal';
 import { ReportModal } from '../components/ReportModal';
+import { AnimatedNumber } from '../components/AnimatedNumber';
 import { DatabaseService } from '../services/dbMock';
 
 interface Props {
@@ -95,7 +96,7 @@ export const HomeFeed: React.FC<Props> = ({
     <div className="space-y-6 md:space-y-7">
 
       {/* 1. Open Hero Greeting (Directly on canvas, spacious like reference) */}
-      <section className="relative flex items-center justify-between gap-6 pt-1">
+      <section className="relative flex items-center justify-between gap-6 pt-1 motion-reveal">
         <div className="space-y-1.5 max-w-2xl">
           <h1 className="text-2xl sm:text-3xl md:text-[34px] font-black text-slate-900 dark:text-white tracking-tight leading-tight">
             Chào bạn, {user.name}! 👋
@@ -106,7 +107,7 @@ export const HomeFeed: React.FC<Props> = ({
         </div>
 
         {/* Subtle Robot Mascot Watermark (right side, matching reference atmosphere) */}
-        <div className="hidden md:block shrink-0 opacity-20 dark:opacity-15 pointer-events-none select-none pr-4">
+        <div className="hidden md:block shrink-0 opacity-20 dark:opacity-15 pointer-events-none select-none pr-4 motion-float-gentle">
           <svg width="96" height="96" viewBox="0 0 120 120" fill="none" aria-hidden="true">
             <line x1="60" y1="8" x2="60" y2="24" stroke="currentColor" strokeWidth="4" strokeLinecap="round" className="text-blue-700 dark:text-cyan-400" />
             <circle cx="60" cy="8" r="5" stroke="currentColor" strokeWidth="3" className="text-blue-700 dark:text-cyan-400" />
@@ -120,7 +121,7 @@ export const HomeFeed: React.FC<Props> = ({
       </section>
 
       {/* 2. Sleek Horizontal Quick Fact-Check & Post Strip */}
-      <section className="bg-white/95 dark:bg-slate-900 border-2 border-slate-900/15 dark:border-slate-800 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.08)] rounded-2xl p-3.5 sm:px-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+      <section className="bg-white/95 dark:bg-slate-900 border-2 border-slate-900/15 dark:border-slate-800 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.08)] rounded-2xl p-3.5 sm:px-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 motion-reveal motion-stagger-1 motion-card">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-xl bg-mint-100 dark:bg-cyan-950/60 border border-slate-900/15 dark:border-cyan-500/30 flex items-center justify-center text-blue-700 dark:text-cyan-400 shrink-0">
             <Sparkles className="w-5 h-5" />
@@ -147,15 +148,15 @@ export const HomeFeed: React.FC<Props> = ({
           <div className="flex items-center gap-2">
             <button
               type="submit"
-              className="min-h-[44px] flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-y-0.5 transition-all cursor-pointer shrink-0"
+              className="min-h-[44px] flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] motion-btn btn-shine cursor-pointer shrink-0 group"
             >
               <span>Kiểm tra</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
             </button>
             <button
               type="button"
               onClick={() => setIsCreateModalOpen(true)}
-              className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-yellow-300 hover:bg-yellow-200 text-slate-900 font-black text-xs border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-y-0.5 transition-all cursor-pointer shrink-0"
+              className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-yellow-300 hover:bg-yellow-200 text-slate-900 font-black text-xs border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] motion-btn btn-shine cursor-pointer shrink-0"
             >
               <PlusCircle className="w-4 h-4" />
               <span>Đăng bài</span>
@@ -164,15 +165,15 @@ export const HomeFeed: React.FC<Props> = ({
         </form>
       </section>
 
-      {/* 3. Spacious 4 KPI Metric Cards Row */}
+      {/* 3. Spacious 4 KPI Metric Cards Row (Staggered Reveal + Animated Count-Up) */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/90 dark:border-slate-800 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.07)] hover:-translate-y-0.5 transition-all space-y-3">
-          <div className="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-[2px_2px_0_0_#0f172a] border border-slate-900">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/90 dark:border-slate-800 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.07)] motion-reveal motion-stagger-1 motion-card group space-y-3">
+          <div className="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-[2px_2px_0_0_#0f172a] border border-slate-900 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
             <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white font-mono">
-              {user.factChecksCount}
+              <AnimatedNumber value={user.factChecksCount} />
             </div>
             <div className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 mt-1">
               Bài đã kiểm tra
@@ -183,13 +184,13 @@ export const HomeFeed: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/90 dark:border-slate-800 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.07)] hover:-translate-y-0.5 transition-all space-y-3">
-          <div className="w-11 h-11 rounded-2xl bg-cyan-500 text-slate-950 flex items-center justify-center shadow-[2px_2px_0_0_#0f172a] border border-slate-900">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/90 dark:border-slate-800 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.07)] motion-reveal motion-stagger-2 motion-card group space-y-3">
+          <div className="w-11 h-11 rounded-2xl bg-cyan-500 text-slate-950 flex items-center justify-center shadow-[2px_2px_0_0_#0f172a] border border-slate-900 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
             <Target className="w-5 h-5" />
           </div>
           <div>
             <div className="text-2xl sm:text-3xl font-black text-blue-700 dark:text-cyan-400 font-mono">
-              {user.quizAccuracy}%
+              <AnimatedNumber value={user.quizAccuracy} suffix="%" />
             </div>
             <div className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 mt-1">
               Độ chính xác quiz
@@ -200,13 +201,13 @@ export const HomeFeed: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/90 dark:border-slate-800 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.07)] hover:-translate-y-0.5 transition-all space-y-3">
-          <div className="w-11 h-11 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-[2px_2px_0_0_#0f172a] border border-slate-900">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/90 dark:border-slate-800 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.07)] motion-reveal motion-stagger-3 motion-card group space-y-3">
+          <div className="w-11 h-11 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-[2px_2px_0_0_#0f172a] border border-slate-900 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
             <Gamepad2 className="w-5 h-5" />
           </div>
           <div>
             <div className="text-2xl sm:text-3xl font-black text-emerald-700 dark:text-emerald-400 font-mono">
-              {user.scenariosCompletedCount}
+              <AnimatedNumber value={user.scenariosCompletedCount} />
             </div>
             <div className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 mt-1">
               Tình huống xong
@@ -217,13 +218,13 @@ export const HomeFeed: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/90 dark:border-slate-800 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.07)] hover:-translate-y-0.5 transition-all space-y-3">
-          <div className="w-11 h-11 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center shadow-[2px_2px_0_0_#0f172a] border border-slate-900">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/90 dark:border-slate-800 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.07)] motion-reveal motion-stagger-4 motion-card group space-y-3">
+          <div className="w-11 h-11 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center shadow-[2px_2px_0_0_#0f172a] border border-slate-900 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
             <Award className="w-5 h-5" />
           </div>
           <div>
             <div className="text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-300 font-mono">
-              {user.points}
+              <AnimatedNumber value={user.points} />
             </div>
             <div className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 mt-1">
               Điểm kỹ năng số
@@ -293,15 +294,19 @@ export const HomeFeed: React.FC<Props> = ({
                 </button>
               </div>
             ) : (
-              filteredPosts.map((post) => (
-                <PostCard
+              filteredPosts.map((post, idx) => (
+                <div
                   key={post.id}
-                  post={post}
-                  onLikeToggle={handleLikeToggle}
-                  onReportClick={(p) => setReportingPost(p)}
-                  onSharePost={handleSharePost}
-                  onCommentAdded={handleCommentAdded}
-                />
+                  className={`motion-reveal ${idx < 6 ? `motion-stagger-${idx + 1}` : ''}`}
+                >
+                  <PostCard
+                    post={post}
+                    onLikeToggle={handleLikeToggle}
+                    onReportClick={(p) => setReportingPost(p)}
+                    onSharePost={handleSharePost}
+                    onCommentAdded={handleCommentAdded}
+                  />
+                </div>
               ))
             )}
           </div>
@@ -311,7 +316,7 @@ export const HomeFeed: React.FC<Props> = ({
         <aside className="xl:col-span-4 space-y-5 xl:sticky xl:top-24">
 
           {/* Tiến trình học tập & An toàn số (Matches lower card in reference) */}
-          <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.07)] space-y-4">
+          <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.07)] motion-reveal motion-stagger-3 motion-card space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
@@ -336,7 +341,7 @@ export const HomeFeed: React.FC<Props> = ({
               </div>
               <div className="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-blue-600 to-cyan-400 rounded-full transition-all duration-300"
+                  className="h-full bg-gradient-to-r from-blue-600 to-cyan-400 rounded-full motion-progress-bar"
                   style={{ width: `${xpProgressPercent}%` }}
                 />
               </div>
@@ -360,7 +365,7 @@ export const HomeFeed: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setActiveTab('academy')}
-              className="w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl bg-mint-100 hover:bg-mint-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-xs font-black border border-slate-300 dark:border-slate-700 transition-all cursor-pointer"
+              className="w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl bg-mint-100 hover:bg-mint-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-xs font-black border border-slate-300 dark:border-slate-700 motion-btn cursor-pointer"
             >
               <GraduationCap className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
               <span>Tiếp tục học An toàn số</span>
@@ -369,10 +374,10 @@ export const HomeFeed: React.FC<Props> = ({
 
           {/* Tình huống hôm nay Card */}
           {todayScenario && (
-            <section className="bg-amber-50/90 dark:bg-slate-900 rounded-3xl p-6 border-2 border-amber-300 dark:border-slate-800 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.07)] space-y-4">
+            <section className="bg-amber-50/90 dark:bg-slate-900 rounded-3xl p-6 border-2 border-amber-300 dark:border-slate-800 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.07)] motion-reveal motion-stagger-4 motion-card space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-900 dark:text-amber-400">
-                  <Flame className="w-4 h-4 text-orange-500 fill-orange-500" />
+                  <Flame className="w-4 h-4 text-orange-500 fill-orange-500 animate-pulse" />
                   Tình huống hôm nay
                 </span>
                 <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white dark:bg-indigo-500/20 text-slate-900 dark:text-indigo-300 border border-amber-300 dark:border-indigo-500/30 font-black">
@@ -392,10 +397,10 @@ export const HomeFeed: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('scenarios')}
-                className="w-full min-h-[44px] flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-y-0.5 transition-all cursor-pointer"
+                className="w-full min-h-[44px] flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] motion-btn btn-shine cursor-pointer group"
               >
                 <span>Luyện tập ngay</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
               </button>
             </section>
           )}

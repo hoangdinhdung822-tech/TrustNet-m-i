@@ -111,6 +111,7 @@ export function App() {
         />
 
         <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-6 md:py-8 pb-24 md:pb-12 min-w-0">
+          <div key={activeTab} className="motion-page-enter">
           {activeTab === 'feed' && (
             <HomeFeed
               user={currentUser}
@@ -187,6 +188,7 @@ export function App() {
               </div>
             )
           )}
+          </div>
         </main>
 
       </div>

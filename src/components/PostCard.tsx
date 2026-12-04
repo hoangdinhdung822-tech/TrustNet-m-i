@@ -89,7 +89,7 @@ export const PostCard: React.FC<Props> = ({
   const ai = post.aiExplanation;
 
   return (
-    <article className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.07)] rounded-3xl p-5 md:p-6 text-slate-900 dark:text-slate-100 relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5">
+    <article className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.07)] rounded-3xl p-5 md:p-6 text-slate-900 dark:text-slate-100 relative overflow-hidden motion-card">
       {/* Post Header: Author info & AI Badge */}
       <div className="flex items-start justify-between gap-3 mb-4">
         
@@ -288,13 +288,13 @@ export const PostCard: React.FC<Props> = ({
           onClick={() => onLikeToggle(post.id)}
           aria-pressed={post.isLiked}
           aria-label={`Thích bài viết (${post.likesCount})`}
-          className={`min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border-2 transition-all duration-200 ease-in-out cursor-pointer ${
+          className={`min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border-2 motion-btn cursor-pointer ${
             post.isLiked 
               ? 'text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-950/50 border-slate-900 shadow-[2px_2px_0_0_#0f172a] font-black' 
               : 'border-transparent hover:border-slate-900 hover:bg-mint-50 dark:hover:bg-slate-800'
           }`}
         >
-          <Heart className={`w-4 h-4 ${post.isLiked ? 'fill-rose-500 text-rose-500' : ''}`} />
+          <Heart key={post.isLiked ? 'liked' : 'unliked'} className={`w-4 h-4 ${post.isLiked ? 'fill-rose-500 text-rose-500 animate-micro-pop' : ''}`} />
           <span>{post.likesCount}</span>
         </button>
 
@@ -304,7 +304,7 @@ export const PostCard: React.FC<Props> = ({
           onClick={handleToggleComments}
           aria-expanded={showComments}
           aria-label={`Bình luận (${comments.length})`}
-          className={`min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border-2 transition-all duration-200 ease-in-out cursor-pointer ${
+          className={`min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border-2 motion-btn cursor-pointer ${
             showComments ? 'text-blue-700 dark:text-cyan-300 bg-blue-100 dark:bg-blue-950/50 border-slate-900 shadow-[2px_2px_0_0_#0f172a] font-black' : 'border-transparent hover:border-slate-900 hover:bg-mint-50 dark:hover:bg-slate-800'
           }`}
           title="Xem và gửi bình luận"
@@ -318,7 +318,7 @@ export const PostCard: React.FC<Props> = ({
           type="button"
           onClick={handleShare}
           aria-label={`Chia sẻ (${post.sharesCount})`}
-          className="min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border-2 border-transparent hover:border-slate-900 hover:bg-mint-50 dark:hover:bg-slate-800 transition-all duration-200 ease-in-out cursor-pointer"
+          className="min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border-2 border-transparent hover:border-slate-900 hover:bg-mint-50 dark:hover:bg-slate-800 motion-btn cursor-pointer"
           title="Chia sẻ bài viết ra mạng xã hội ngoài"
         >
           <Share2 className="w-4 h-4" />
@@ -331,12 +331,12 @@ export const PostCard: React.FC<Props> = ({
           onClick={() => setIsSaved(!isSaved)}
           aria-pressed={isSaved}
           aria-label={isSaved ? 'Bỏ lưu bài viết' : 'Lưu bài viết'}
-          className={`min-h-[44px] min-w-[44px] flex items-center justify-center p-2.5 rounded-xl border-2 transition-all duration-200 ease-in-out cursor-pointer ${
+          className={`min-h-[44px] min-w-[44px] flex items-center justify-center p-2.5 rounded-xl border-2 motion-btn cursor-pointer ${
             isSaved ? 'text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/50 border-slate-900 shadow-[2px_2px_0_0_#0f172a]' : 'border-transparent hover:border-slate-900 hover:bg-mint-50 dark:hover:bg-slate-800'
           }`}
           title={isSaved ? 'Đã lưu' : 'Lưu bài viết'}
         >
-          <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-amber-500' : ''}`} />
+          <Bookmark key={isSaved ? 'saved' : 'unsaved'} className={`w-4 h-4 ${isSaved ? 'fill-amber-500 animate-micro-pop' : ''}`} />
         </button>
 
         {/* Report Button */}

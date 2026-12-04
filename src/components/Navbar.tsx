@@ -153,12 +153,12 @@ export const Navbar: React.FC<Props> = ({
               onClick={() => setShowNotifications(!showNotifications)}
               aria-label={`Thông báo hệ thống${unreadCount > 0 ? `, ${unreadCount} chưa đọc` : ''}`}
               aria-expanded={showNotifications}
-              className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-2xl text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-slate-100/80 dark:bg-slate-900 hover:bg-mint-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-all cursor-pointer"
+              className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-2xl text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-slate-100/80 dark:bg-slate-900 hover:bg-mint-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 motion-btn cursor-pointer"
               title="Thông báo hệ thống"
             >
-              <Bell className="w-4 h-4" />
+              <Bell className={`w-4 h-4 ${unreadCount > 0 ? 'motion-bell-ring text-blue-600 dark:text-cyan-400' : ''}`} />
               {unreadCount > 0 ? (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-[10px] font-black text-white flex items-center justify-center border border-white dark:border-slate-950">
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-[10px] font-black text-white flex items-center justify-center border border-white dark:border-slate-950 animate-pulse">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               ) : (
@@ -167,7 +167,7 @@ export const Navbar: React.FC<Props> = ({
             </button>
 
             {showNotifications && (
-              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-3xl bg-white dark:bg-slate-900 border-2 border-slate-900 dark:border-slate-700 shadow-hard p-4 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-3xl bg-white dark:bg-slate-900 border-2 border-slate-900 dark:border-slate-700 shadow-hard p-4 z-50 motion-modal-panel">
                 <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200 dark:border-slate-800">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-black text-slate-900 dark:text-white">Thông báo</span>
@@ -294,7 +294,7 @@ export const Navbar: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => setActiveTab('profile')}
-            className="hidden sm:inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-1.5 rounded-2xl bg-yellow-300/90 hover:bg-yellow-300 text-slate-900 border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] text-xs font-black cursor-pointer transition-all hover:-translate-y-0.5"
+            className="hidden sm:inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-1.5 rounded-2xl bg-yellow-300/90 hover:bg-yellow-300 text-slate-900 border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] text-xs font-black cursor-pointer motion-btn"
             aria-label={`Hồ sơ cá nhân, ${user.points} điểm XP`}
           >
             <Award className="w-4 h-4 text-orange-600" />
@@ -306,16 +306,16 @@ export const Navbar: React.FC<Props> = ({
             type="button"
             onClick={() => setIsDark(!isDark)}
             aria-label={isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-2xl text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-slate-900 hover:bg-mint-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-all cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-2xl text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-slate-900 hover:bg-mint-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 motion-btn cursor-pointer group"
           >
-            {isDark ? <Sun className="w-4 h-4 text-yellow-400" /> : <Moon className="w-4 h-4 text-blue-600" />}
+            {isDark ? <Sun className="w-4 h-4 text-yellow-400 transition-transform duration-300 group-hover:rotate-45" /> : <Moon className="w-4 h-4 text-blue-600 transition-transform duration-300 group-hover:-rotate-12" />}
           </button>
 
           {/* Primary Accent CTA: AI Kiểm chứng */}
           <button
             type="button"
             onClick={() => setActiveTab('factcheck')}
-            className="hidden sm:inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-y-0.5 transition-all cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] motion-btn btn-shine cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Kiểm chứng AI</span>
