@@ -87,8 +87,8 @@ export function App() {
         onLogout={handleLogout}
       />
 
-      {/* Main Layout Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-6 relative z-10">
+      {/* Main Layout Container (8px spacing system, 60-30-10 color balance) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-6 lg:gap-8 relative z-10">
         
         {/* Left Desktop Sidebar */}
         <Sidebar
@@ -99,7 +99,7 @@ export function App() {
         />
 
         {/* Dynamic Main Page Content */}
-        <main className="flex-1 py-6 min-w-0">
+        <main className="flex-1 py-6 md:py-8 pb-24 md:pb-10 min-w-0">
           {activeTab === 'feed' && (
             <HomeFeed
               user={currentUser}
@@ -155,17 +155,19 @@ export function App() {
             currentUser.role === 'admin' ? (
               <AdminDashboard />
             ) : (
-              <div className="glass-panel rounded-3xl p-8 text-center space-y-4 max-w-lg mx-auto mt-8 border border-rose-500/30">
-                <div className="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center mx-auto text-rose-400">
+              <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 text-center space-y-4 max-w-lg mx-auto mt-8 border-2 border-slate-900 dark:border-rose-500/40 shadow-[4px_4px_0_0_#0f172a] text-slate-900 dark:text-slate-100">
+                <div className="w-14 h-14 rounded-2xl bg-rose-100 dark:bg-rose-500/20 border-2 border-slate-900 dark:border-rose-500/30 flex items-center justify-center mx-auto text-rose-600 dark:text-rose-400">
                   <ShieldAlert className="w-8 h-8" />
                 </div>
-                <h2 className="text-xl font-bold text-white">Yêu cầu quyền Quản trị viên (Admin)</h2>
-                <p className="text-xs text-slate-300 leading-relaxed">
+                <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+                  Yêu cầu quyền Quản trị viên (Admin)
+                </h2>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed prose-readable mx-auto">
                   Thanh tác vụ và khu vực kiểm duyệt này chỉ dành riêng cho tài khoản Quản trị viên của TrustNet. Vui lòng đăng nhập bằng tài khoản admin được cấp để truy cập.
                 </p>
                 <button
                   onClick={() => setActiveTab('feed')}
-                  className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-glow-sm transition-all"
+                  className="min-h-[44px] px-6 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-200 ease-in-out cursor-pointer"
                 >
                   Quay lại Trang chủ
                 </button>

@@ -86,39 +86,45 @@ export const Navbar: React.FC<Props> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         
         {/* Brand Logo & Motto */}
-        <div 
-          onClick={() => setActiveTab('feed')}
-          className="flex items-center gap-3 cursor-pointer group select-none"
-        >
-          <div className="relative flex items-center justify-center w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-400 shadow-hard-sm group-hover:scale-105 transition-transform border-2 border-slate-900">
-            <ShieldCheck className="w-5 h-5 text-white" />
-            <span className="absolute -top-1.5 -right-1.5 flex h-3.5 w-3.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-yellow-400 border border-slate-900"></span>
-            </span>
-          </div>
+        <div className="flex items-center gap-3 select-none">
+          <button
+            type="button"
+            onClick={() => setActiveTab('feed')}
+            className="flex items-center gap-3 cursor-pointer group text-left rounded-2xl focus-visible:outline-none min-h-[44px]"
+            aria-label="Về trang chủ TrustNet"
+          >
+            <div className="relative flex items-center justify-center w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-400 shadow-hard-sm group-hover:scale-105 transition-transform duration-200 ease-in-out border-2 border-slate-900">
+              <ShieldCheck className="w-5 h-5 text-white" />
+              <span className="absolute -top-1.5 -right-1.5 flex h-3.5 w-3.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-yellow-400 border border-slate-900"></span>
+              </span>
+            </div>
 
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                TrustNet
-              </span>
-              <span className="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded-full bg-blue-600 text-white border-2 border-slate-900 shadow-hard-sm">
-                AI
-              </span>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                  TrustNet
+                </span>
+                <span className="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded-full bg-blue-600 text-white border-2 border-slate-900 shadow-hard-sm">
+                  AI
+                </span>
+              </div>
+              <div className="hidden md:flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <span>Đừng chỉ tin. Hãy kiểm chứng!</span>
+              </div>
             </div>
-            <div className="hidden md:flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              <span>Đừng chỉ tin. Hãy kiểm chứng!</span>
-              <span className="text-slate-300 dark:text-slate-600">•</span>
-              <button 
-                onClick={(e) => { e.stopPropagation(); setActiveTab('school'); }}
-                className="text-blue-600 dark:text-cyan-400 hover:text-orange-500 font-bold hover:underline transition-colors cursor-pointer"
-                title="Xem giới thiệu Trường THPT"
-              >
-                Giới thiệu trường
-              </button>
-            </div>
-          </div>
+          </button>
+
+          <span className="hidden md:inline text-slate-400 dark:text-slate-600 self-end pb-1">•</span>
+          <button
+            type="button"
+            onClick={() => setActiveTab('school')}
+            className="hidden md:inline-flex items-center self-end pb-1 text-xs text-blue-700 dark:text-cyan-400 hover:text-orange-600 dark:hover:text-orange-400 font-bold hover:underline transition-colors cursor-pointer"
+            title="Xem giới thiệu Trường THPT"
+          >
+            Giới thiệu trường
+          </button>
         </div>
 
         {/* Speech bubble mascot — desktop only */}
@@ -136,78 +142,89 @@ export const Navbar: React.FC<Props> = ({
           {/* Admin Indicator */}
           {user.role === 'admin' && (
             <button
+              type="button"
               onClick={() => setActiveTab('admin')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black bg-rose-500 text-white border-2 border-slate-900 shadow-hard-sm hover:-translate-y-0.5 transition-all neo-btn"
+              className="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full text-xs font-black bg-rose-600 hover:bg-rose-700 text-white border-2 border-slate-900 shadow-hard-sm hover:-translate-y-0.5 transition-all duration-200 ease-in-out neo-btn cursor-pointer"
               title="Mở Bảng Quản Trị & Kiểm Duyệt"
             >
-              <ShieldAlert className="w-3.5 h-3.5" />
+              <ShieldAlert className="w-4 h-4" />
               <span>Quản Trị</span>
             </button>
           )}
 
           {/* XP & Level Badge */}
-          <div 
+          <button
+            type="button"
             onClick={() => setActiveTab('profile')}
-            className="cursor-pointer flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-yellow-300 border-2 border-slate-900 shadow-hard-sm hover:-translate-y-0.5 transition-all group"
+            className="cursor-pointer flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-2xl bg-yellow-300 hover:bg-yellow-200 border-2 border-slate-900 shadow-hard-sm hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-200 ease-in-out group text-left"
+            aria-label={`Hồ sơ cá nhân, ${user.points} điểm XP`}
           >
-            <div className="w-6 h-6 rounded-lg bg-orange-500 flex items-center justify-center">
+            <div className="w-6 h-6 rounded-lg bg-orange-600 flex items-center justify-center shrink-0">
               <Award className="w-3.5 h-3.5 text-white" />
             </div>
-            <div className="flex flex-col text-left">
-              <span className="text-[10px] font-black text-slate-700 uppercase tracking-wider">
+            <div className="hidden sm:flex flex-col text-left">
+              <span className="text-[10px] font-black text-slate-800 uppercase tracking-wider leading-tight">
                 {user.rankTitle}
               </span>
-              <span className="text-xs font-black text-slate-900 font-mono flex items-center gap-1">
-                {user.points} <span className="text-[10px] text-slate-600">XP</span>
+              <span className="text-xs font-black text-slate-900 font-mono flex items-center gap-1 leading-tight">
+                {user.points} <span className="text-[10px] text-slate-700">XP</span>
               </span>
             </div>
-          </div>
+            <span className="sm:hidden text-xs font-black text-slate-900 font-mono">
+              {user.points}
+            </span>
+          </button>
 
           {/* Theme Toggle Button */}
           <button
+            type="button"
             onClick={() => setIsDark(!isDark)}
-            aria-label="Toggle theme"
-            className="p-2 rounded-2xl text-slate-600 dark:text-slate-400 hover:text-slate-900 bg-white dark:bg-slate-900/80 border-2 border-slate-900 dark:border-slate-700 shadow-hard-sm hover:-translate-y-0.5 transition-all"
+            aria-label={isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 rounded-2xl text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900 border-2 border-slate-900 dark:border-slate-700 shadow-hard-sm hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-200 ease-in-out cursor-pointer"
           >
-            {isDark ? <Sun className="w-4 h-4 text-yellow-500" /> : <Moon className="w-4 h-4 text-blue-600" />}
+            {isDark ? <Sun className="w-4 h-4 text-yellow-400" /> : <Moon className="w-4 h-4 text-blue-600" />}
           </button>
 
           {/* Notifications Dropdown */}
           <div className="relative">
             <button
+              type="button"
               onClick={() => setShowNotifications(!showNotifications)}
-              className="relative p-2 rounded-2xl text-slate-600 dark:text-slate-400 hover:text-slate-900 bg-white dark:bg-slate-900/80 border-2 border-slate-900 dark:border-slate-700 shadow-hard-sm hover:-translate-y-0.5 transition-all"
+              aria-label={`Thông báo hệ thống${unreadCount > 0 ? `, ${unreadCount} chưa đọc` : ''}`}
+              aria-expanded={showNotifications}
+              className="relative min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 rounded-2xl text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900 border-2 border-slate-900 dark:border-slate-700 shadow-hard-sm hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-200 ease-in-out cursor-pointer"
               title="Thông báo hệ thống"
             >
               <Bell className="w-4 h-4" />
               {unreadCount > 0 ? (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-[10px] font-black text-white flex items-center justify-center border border-slate-900">
+                <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-[10px] font-black text-white flex items-center justify-center border border-slate-900">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               ) : (
-                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-blue-500 rounded-full" />
+                <span className="absolute top-2 right-2 w-2 h-2 bg-blue-600 rounded-full" />
               )}
             </button>
 
             {showNotifications && (
-              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-3xl bg-white dark:bg-slate-900 border-2 border-slate-900 dark:border-slate-700 shadow-hard p-3.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-3xl bg-white dark:bg-slate-900 border-2 border-slate-900 dark:border-slate-700 shadow-hard p-4 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
                 
                 {/* Header */}
-                <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b-2 border-slate-900 dark:border-slate-700">
+                <div className="flex items-center justify-between pb-3 mb-3 border-b-2 border-slate-900 dark:border-slate-700">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-black text-slate-900 dark:text-white">
                       Thông báo
                     </span>
                     {unreadCount > 0 && (
-                      <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white border border-slate-900 text-[10px] font-black">
+                      <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white border border-slate-900 text-[10px] font-black">
                         {unreadCount} mới
                       </span>
                     )}
                   </div>
                   {unreadCount > 0 && (
                     <button
+                      type="button"
                       onClick={handleMarkAllAsRead}
-                      className="text-[11px] text-blue-600 dark:text-indigo-400 hover:text-orange-500 font-bold cursor-pointer hover:underline"
+                      className="text-xs text-blue-700 dark:text-cyan-400 hover:text-orange-600 font-bold cursor-pointer hover:underline py-1"
                     >
                       Đánh dấu tất cả đã đọc
                     </button>
@@ -215,23 +232,25 @@ export const Navbar: React.FC<Props> = ({
                 </div>
 
                 {/* Filter Pills */}
-                <div className="flex items-center gap-1.5 pb-2 mb-2 border-b border-slate-200 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-3 mb-3 border-b border-slate-200 dark:border-slate-800">
                   <button
+                    type="button"
                     onClick={() => setNotifFilter('all')}
-                    className={`px-3 py-1 rounded-full text-xs font-black transition-all border-2 border-slate-900 shadow-hard-sm ${
+                    className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-black transition-all border-2 border-slate-900 shadow-hard-sm cursor-pointer ${
                       notifFilter === 'all'
                         ? 'bg-blue-600 text-white'
-                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-mint-100'
+                        : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-mint-100 dark:hover:bg-slate-700'
                     }`}
                   >
                     Tất cả ({notifications.length})
                   </button>
                   <button
+                    type="button"
                     onClick={() => setNotifFilter('unread')}
-                    className={`px-3 py-1 rounded-full text-xs font-black transition-all border-2 border-slate-900 shadow-hard-sm ${
+                    className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-black transition-all border-2 border-slate-900 shadow-hard-sm cursor-pointer ${
                       notifFilter === 'unread'
                         ? 'bg-blue-600 text-white'
-                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-mint-100'
+                        : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-mint-100 dark:hover:bg-slate-700'
                     }`}
                   >
                     Chưa đọc ({unreadCount})
@@ -239,20 +258,31 @@ export const Navbar: React.FC<Props> = ({
                 </div>
 
                 {/* Notifications list */}
-                <div className="space-y-1.5 max-h-80 overflow-y-auto pr-1">
+                <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
                   {filteredNotifications.length === 0 ? (
-                    <div className="py-6 text-center text-xs text-slate-500">
-                      {notifFilter === 'unread' ? 'Không có thông báo chưa đọc nào.' : 'Chưa có thông báo nào.'}
+                    <div className="py-8 text-center space-y-2">
+                      <Bell className="w-7 h-7 text-slate-400 mx-auto" />
+                      <p className="text-xs font-bold text-slate-600 dark:text-slate-400">
+                        {notifFilter === 'unread' ? 'Bạn đã đọc hết mọi thông báo!' : 'Chưa có thông báo nào.'}
+                      </p>
                     </div>
                   ) : (
                     filteredNotifications.map((n) => (
                       <div 
                         key={n.id} 
+                        role="button"
+                        tabIndex={0}
                         onClick={() => handleNotificationClick(n)}
-                        className={`p-2.5 rounded-2xl text-xs transition-colors cursor-pointer flex items-start gap-2.5 border-2 ${
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            handleNotificationClick(n);
+                          }
+                        }}
+                        className={`p-3 rounded-2xl text-xs transition-colors cursor-pointer flex items-start gap-3 border-2 ${
                           n.read 
-                            ? 'bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 hover:bg-mint-100 dark:hover:bg-slate-800/50 text-slate-500 dark:text-slate-400' 
-                            : 'bg-blue-50 dark:bg-indigo-950/30 border-blue-400 dark:border-indigo-500/40 hover:bg-blue-100 dark:hover:bg-indigo-950/50 text-slate-700 dark:text-slate-200'
+                            ? 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 hover:bg-mint-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300' 
+                            : 'bg-blue-50 dark:bg-indigo-950/40 border-blue-400 dark:border-indigo-500/40 hover:bg-blue-100 dark:hover:bg-indigo-950/60 text-slate-800 dark:text-slate-100'
                         }`}
                       >
                         {/* Actor Avatar with Icon Overlay */}
@@ -282,21 +312,21 @@ export const Navbar: React.FC<Props> = ({
                         {/* Content */}
                         <div className="flex-1 min-w-0">
                           <div className="font-bold flex items-start justify-between gap-1 leading-snug">
-                            <span className={n.read ? 'text-slate-600 dark:text-slate-300' : 'text-slate-900 dark:text-white'}>
+                            <span className={n.read ? 'text-slate-700 dark:text-slate-300' : 'text-slate-900 dark:text-white'}>
                               {n.title}
                             </span>
                             {!n.read && (
-                              <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0 mt-1" />
+                              <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0 mt-1" />
                             )}
                           </div>
                           {n.content && (
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5 leading-relaxed">
+                            <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2 mt-0.5 leading-relaxed">
                               {n.content}
                             </p>
                           )}
                           <span 
                             title={formatFacebookFullTime(n.createdAt)}
-                            className="text-[10px] text-slate-400 mt-1 block"
+                            className="text-[11px] text-slate-600 dark:text-slate-400 mt-1 block font-medium"
                           >
                             {formatFacebookTime(n.createdAt)}
                           </span>
@@ -311,28 +341,32 @@ export const Navbar: React.FC<Props> = ({
           </div>
 
           {/* User Profile Avatar */}
-          <div 
+          <button
+            type="button"
             onClick={() => setActiveTab('profile')}
-            className="cursor-pointer relative flex items-center justify-center p-0.5 rounded-full border-2 border-slate-900 shadow-hard-sm hover:-translate-y-0.5 transition-all"
+            className="cursor-pointer relative min-w-[44px] min-h-[44px] flex items-center justify-center p-1 rounded-full border-2 border-slate-900 bg-white dark:bg-slate-900 shadow-hard-sm hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-200 ease-in-out"
             title={`Xem hồ sơ của ${user.name}`}
+            aria-label={`Hồ sơ của ${user.name}`}
           >
             <img
               src={user.avatar}
               alt={user.name}
               className="w-8 h-8 rounded-full object-cover"
             />
-            <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-400 border-2 border-slate-900 rounded-full" />
-          </div>
+            <span className="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 bg-emerald-400 border-2 border-slate-900 rounded-full" />
+          </button>
 
           {/* Quick Logout Button */}
           {onLogout && (
             <button
+              type="button"
               onClick={() => {
                 if (window.confirm('Bạn có chắc chắn muốn đăng xuất tài khoản?')) {
                   onLogout();
                 }
               }}
-              className="p-2 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-rose-600 bg-white dark:bg-slate-900/80 border-2 border-slate-900 dark:border-slate-700 shadow-hard-sm hover:-translate-y-0.5 transition-all"
+              aria-label="Đăng xuất khỏi TrustNet"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 rounded-2xl text-slate-700 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 bg-white dark:bg-slate-900 border-2 border-slate-900 dark:border-slate-700 shadow-hard-sm hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-200 ease-in-out cursor-pointer"
               title="Đăng xuất khỏi TrustNet"
             >
               <LogOut className="w-4 h-4" />

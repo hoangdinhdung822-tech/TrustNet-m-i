@@ -325,7 +325,7 @@ export const ScenariosPage: React.FC<Props> = ({ user, onUserUpdate }) => {
           href="https://trustnet-game3d.netlify.app/"
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full md:w-auto px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs md:text-sm font-black border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-all flex items-center justify-center gap-2 shrink-0 group cursor-pointer"
+          className="min-h-[44px] w-full md:w-auto px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs md:text-sm font-black border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-all duration-200 ease-in-out flex items-center justify-center gap-2 shrink-0 group cursor-pointer"
         >
           <span>Khám Phá Game 3D Ngay</span>
           <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
@@ -336,88 +336,100 @@ export const ScenariosPage: React.FC<Props> = ({ user, onUserUpdate }) => {
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
           <button
+            type="button"
             onClick={() => setActiveFilter('all')}
-            className={`px-3 py-1.5 rounded-full text-xs font-black whitespace-nowrap transition-all border-2 border-slate-900 cursor-pointer ${
+            aria-pressed={activeFilter === 'all'}
+            className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-black whitespace-nowrap transition-all border-2 border-slate-900 cursor-pointer ${
               activeFilter === 'all'
                 ? 'bg-blue-600 text-white shadow-[2px_2px_0_0_#0f172a]'
-                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-[2px_2px_0_0_#0f172a]'
+                : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-[2px_2px_0_0_#0f172a]'
             }`}
           >
             Tất cả ({scenarios.length})
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveFilter('fill_in_the_blank')}
-            className={`px-3 py-1.5 rounded-full text-xs font-black whitespace-nowrap flex items-center gap-1.5 transition-all border-2 border-slate-900 cursor-pointer ${
+            aria-pressed={activeFilter === 'fill_in_the_blank'}
+            className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-black whitespace-nowrap flex items-center gap-1.5 transition-all border-2 border-slate-900 cursor-pointer ${
               activeFilter === 'fill_in_the_blank'
                 ? 'bg-amber-400 text-slate-950 shadow-[2px_2px_0_0_#0f172a]'
-                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-[2px_2px_0_0_#0f172a]'
+                : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-[2px_2px_0_0_#0f172a]'
             }`}
           >
-            <Edit3 className="w-3 h-3 text-amber-600" />
+            <Edit3 className="w-3.5 h-3.5 text-amber-600" />
             <span>Điền ô trống ({scenarios.filter(s => s.questionType === 'fill_in_the_blank').length})</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveFilter('quick_reflex_judgment')}
-            className={`px-3 py-1.5 rounded-full text-xs font-black whitespace-nowrap flex items-center gap-1.5 transition-all border-2 border-slate-900 cursor-pointer ${
+            aria-pressed={activeFilter === 'quick_reflex_judgment'}
+            className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-black whitespace-nowrap flex items-center gap-1.5 transition-all border-2 border-slate-900 cursor-pointer ${
               activeFilter === 'quick_reflex_judgment'
                 ? 'bg-cyan-400 text-slate-950 shadow-[2px_2px_0_0_#0f172a]'
-                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-[2px_2px_0_0_#0f172a]'
+                : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-[2px_2px_0_0_#0f172a]'
             }`}
           >
-            <Zap className="w-3 h-3 text-cyan-600" />
+            <Zap className="w-3.5 h-3.5 text-cyan-600" />
             <span>Phản xạ nhanh ({scenarios.filter(s => s.questionType === 'quick_reflex_judgment').length})</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveFilter('multi_select')}
-            className={`px-3 py-1.5 rounded-full text-xs font-black whitespace-nowrap flex items-center gap-1.5 transition-all border-2 border-slate-900 cursor-pointer ${
+            aria-pressed={activeFilter === 'multi_select'}
+            className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-black whitespace-nowrap flex items-center gap-1.5 transition-all border-2 border-slate-900 cursor-pointer ${
               activeFilter === 'multi_select'
-                ? 'bg-purple-500 text-white shadow-[2px_2px_0_0_#0f172a]'
-                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-[2px_2px_0_0_#0f172a]'
+                ? 'bg-purple-600 text-white shadow-[2px_2px_0_0_#0f172a]'
+                : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-[2px_2px_0_0_#0f172a]'
             }`}
           >
-            <CheckSquare className="w-3 h-3 text-purple-600" />
+            <CheckSquare className="w-3.5 h-3.5 text-purple-600" />
             <span>Chọn nhiều ({scenarios.filter(s => s.questionType === 'multi_select').length})</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveFilter('single_choice')}
-            className={`px-3 py-1.5 rounded-full text-xs font-black whitespace-nowrap flex items-center gap-1.5 transition-all border-2 border-slate-900 cursor-pointer ${
+            aria-pressed={activeFilter === 'single_choice'}
+            className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-black whitespace-nowrap flex items-center gap-1.5 transition-all border-2 border-slate-900 cursor-pointer ${
               activeFilter === 'single_choice'
                 ? 'bg-indigo-600 text-white shadow-[2px_2px_0_0_#0f172a]'
-                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-[2px_2px_0_0_#0f172a]'
+                : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-[2px_2px_0_0_#0f172a]'
             }`}
           >
-            <HelpCircle className="w-3 h-3 text-indigo-600" />
+            <HelpCircle className="w-3.5 h-3.5 text-indigo-600" />
             <span>Trắc nghiệm ({scenarios.filter(s => !s.questionType || s.questionType === 'single_choice').length})</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveFilter('completed')}
-            className={`px-3 py-1.5 rounded-full text-xs font-black whitespace-nowrap flex items-center gap-1.5 transition-all border-2 border-slate-900 cursor-pointer ${
+            aria-pressed={activeFilter === 'completed'}
+            className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-black whitespace-nowrap flex items-center gap-1.5 transition-all border-2 border-slate-900 cursor-pointer ${
               activeFilter === 'completed'
                 ? 'bg-emerald-600 text-white shadow-[2px_2px_0_0_#0f172a]'
-                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-[2px_2px_0_0_#0f172a]'
+                : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-[2px_2px_0_0_#0f172a]'
             }`}
           >
-            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
             <span>Đã hoàn thành ({completedCount})</span>
           </button>
         </div>
 
         {/* Search Input */}
         <div className="relative sm:w-56 shrink-0">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm kiếm kịch bản..."
-            className="w-full bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none font-bold"
+            className="min-h-[44px] w-full bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-500 focus:outline-none font-bold"
           />
         </div>
 

@@ -98,14 +98,14 @@ html:not(.dark) .glass-panel {
 }
 
 /* ============================================================
-   NEO-BRUTALISM CARD & BUTTON HELPERS
+   NEO-BRUTALISM CARD & BUTTON HELPERS (Light & Dark Mode)
    ============================================================ */
 .neo-card {
   background: #ffffff;
   border: 2px solid #0f172a;
   box-shadow: 4px 4px 0px 0px #0f172a;
-  border-radius: 1.25rem;
-  transition: all 0.15s ease;
+  border-radius: 1.5rem;
+  transition: all 0.2s ease-in-out;
 }
 
 .neo-card:hover {
@@ -113,21 +113,98 @@ html:not(.dark) .glass-panel {
   box-shadow: 5px 5px 0px 0px #0f172a;
 }
 
+.dark .neo-card {
+  background: #0f172a;
+  border-color: #334155;
+  box-shadow: 4px 4px 0px 0px #020617;
+}
+
+.dark .neo-card:hover {
+  border-color: #475569;
+  box-shadow: 5px 5px 0px 0px #020617;
+}
+
 .neo-btn {
   border: 2px solid #0f172a;
   box-shadow: 3px 3px 0px 0px #0f172a;
-  transition: all 0.15s ease;
+  transition: all 0.2s ease-in-out;
   font-weight: 700;
 }
 
-.neo-btn:hover {
+.neo-btn:hover:not(:disabled) {
   transform: translate(-1px, -1px);
   box-shadow: 4px 4px 0px 0px #0f172a;
 }
 
-.neo-btn:active {
+.neo-btn:active:not(:disabled) {
   transform: translate(2px, 2px);
   box-shadow: 1px 1px 0px 0px #0f172a;
+}
+
+.neo-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dark .neo-btn {
+  border-color: #334155;
+  box-shadow: 3px 3px 0px 0px #020617;
+}
+
+/* ============================================================
+   UI/UX PRO MAX: ACCESSIBILITY, FOCUS, TOUCH TARGETS & SKELETON
+   ============================================================ */
+@layer base {
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [role="button"] {
+    @apply transition-all duration-200 ease-in-out;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  [role="button"]:focus-visible {
+    @apply outline-none ring-2 ring-blue-600 ring-offset-2 ring-offset-white dark:ring-cyan-400 dark:ring-offset-slate-950;
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    @apply outline-none ring-2 ring-blue-600/80 dark:ring-cyan-400/80;
+  }
+}
+
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.prose-readable {
+  max-width: 68ch;
+  line-height: 1.65;
+}
+
+.skeleton-box {
+  background: linear-gradient(90deg, rgba(226, 232, 240, 0.7) 25%, rgba(241, 245, 249, 0.95) 50%, rgba(226, 232, 240, 0.7) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+.dark .skeleton-box {
+  background: linear-gradient(90deg, rgba(30, 41, 59, 0.7) 25%, rgba(51, 65, 85, 0.9) 50%, rgba(30, 41, 59, 0.7) 75%);
+  background-size: 200% 100%;
+}
+
+/* Hide scrollbars utility for horizontal filter strips */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 /* ============================================================

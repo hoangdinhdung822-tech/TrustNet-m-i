@@ -242,12 +242,12 @@ const FactCheckResultView: React.FC<FactCheckResultViewProps> = ({ result, scrol
           </h3>
         </div>
 
-        <p className="text-sm md:text-base text-slate-900 dark:text-slate-100 font-bold leading-relaxed">
+        <p className="text-sm md:text-base text-slate-900 dark:text-slate-100 font-bold leading-relaxed prose-readable">
           {result.factAnswer || result.summary}
         </p>
 
         {result.explanation && result.explanation !== result.factAnswer && (
-          <p className="text-xs md:text-sm text-slate-700 dark:text-slate-300 leading-relaxed pt-1 font-medium">
+          <p className="text-xs md:text-sm text-slate-700 dark:text-slate-300 leading-relaxed pt-1 font-medium prose-readable">
             {result.explanation}
           </p>
         )}
@@ -616,20 +616,21 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate }) => {
           {/* Model Status & Config Button */}
           <div className="shrink-0 flex items-center gap-2">
             <button
+              type="button"
               onClick={() => setIsSettingsOpen(true)}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-black border-2 border-slate-900 bg-emerald-100 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-300 shadow-[3px_3px_0_0_#0f172a] hover:-translate-y-0.5 transition-all"
+              className="min-h-[44px] flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-black border-2 border-slate-900 bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-950 dark:text-emerald-300 shadow-[3px_3px_0_0_#0f172a] hover:-translate-y-0.5 transition-all duration-200 ease-in-out cursor-pointer"
               title="Google Search Grounding kích hoạt trên máy chủ. Nhấn để xem trạng thái kết nối."
             >
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
               <Zap className="w-4 h-4 text-emerald-600" />
               <span>Google Gemini ({selectedModel})</span>
-              <Settings className="w-3.5 h-3.5 text-slate-600 ml-1" />
+              <Settings className="w-3.5 h-3.5 text-slate-700 dark:text-slate-300 ml-1" />
             </button>
           </div>
         </div>
 
         {/* Input Mode Selector Chips */}
-        <div className="flex items-center gap-2 mt-5 overflow-x-auto pb-1 relative z-10">
+        <div className="flex items-center gap-2 mt-5 overflow-x-auto scrollbar-none pb-1 relative z-10">
           {[
             { id: 'text', label: 'Văn bản / Câu nói', icon: FileText },
             { id: 'url', label: 'Đường dẫn liên kết (URL)', icon: LinkIcon },
@@ -640,14 +641,16 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate }) => {
             return (
               <button
                 key={mode.id}
+                type="button"
                 onClick={() => setInputMode(mode.id as any)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-black whitespace-nowrap transition-all border-2 ${
+                aria-pressed={isSelected}
+                className={`min-h-[44px] flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-black whitespace-nowrap transition-all duration-200 ease-in-out border-2 cursor-pointer ${
                   isSelected
                     ? 'bg-blue-600 text-white border-slate-900 shadow-[2px_2px_0_0_#0f172a]'
-                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-900 hover:bg-mint-100'
+                    : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-900 dark:border-slate-700 hover:bg-mint-100 dark:hover:bg-slate-800'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-4 h-4" />
                 <span>{mode.label}</span>
               </button>
             );
@@ -759,9 +762,10 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate }) => {
           </div>
 
           <button
+            type="button"
             onClick={handleRunCheck}
             disabled={(!inputText.trim() && !sourceUrl.trim()) || isAnalyzing}
-            className="flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-black text-xs md:text-sm border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-all"
+            className="min-h-[44px] flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-black text-xs md:text-sm border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-all duration-200 ease-in-out cursor-pointer"
           >
             {isAnalyzing ? (
               <>
@@ -779,25 +783,65 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate }) => {
 
       </section>
 
-      {/* Scanning Radar Progress Animation */}
+      {/* Loading Skeleton State (UI/UX Pro Max) */}
       {isAnalyzing && (
-        <section className="bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] rounded-3xl p-6 text-center space-y-4 animate-pulse">
-          <div className="relative w-16 h-16 mx-auto">
-            <div className="w-full h-full rounded-full border-2 border-slate-900 flex items-center justify-center bg-blue-100">
-              <Bot className="w-8 h-8 text-blue-600" />
+        <section
+          aria-busy="true"
+          aria-live="polite"
+          className="bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] rounded-3xl p-6 md:p-8 space-y-6"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b-2 border-slate-200 dark:border-slate-800">
+            <div className="flex items-center gap-4">
+              <div className="relative w-14 h-14 shrink-0">
+                <div className="w-full h-full rounded-full border-2 border-slate-900 flex items-center justify-center bg-blue-100 dark:bg-blue-950/60">
+                  <Bot className="w-7 h-7 text-blue-600 dark:text-cyan-400" />
+                </div>
+                <div className="absolute inset-0 rounded-full border-2 border-blue-500 radar-beam" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
+                  TrustNet AI Fact-Checking Engine đang phân tích...
+                </h3>
+                <p className="text-xs text-blue-700 dark:text-cyan-300 font-mono font-bold">
+                  {analysisStep || 'Đang kết nối Google Search Grounding để đối soát dữ liệu trên mạng Internet...'}
+                </p>
+              </div>
             </div>
-            <div className="absolute inset-0 rounded-full border-2 border-blue-500 radar-beam" />
+            <div className="w-36 h-16 rounded-2xl skeleton-box border-2 border-slate-300 dark:border-slate-700 shrink-0" />
           </div>
 
-          <div className="space-y-1">
-            <h3 className="text-base font-black text-slate-900 dark:text-white">TrustNet AI Fact-Checking Engine đang phân tích...</h3>
-            <p className="text-xs text-blue-700 dark:text-indigo-300 font-mono font-bold">
-              {analysisStep || 'Đang kết nối Google Search Grounding để đối soát dữ liệu trên mạng Internet...'}
+          <div className="w-full bg-slate-200 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden border border-slate-900">
+            <div className="h-full bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-400 animate-shimmer w-full" />
+          </div>
+
+          {/* Skeleton Report Structure */}
+          <div className="space-y-4">
+            <div className="p-5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 space-y-3">
+              <div className="h-4 w-48 rounded-lg skeleton-box" />
+              <div className="h-4 w-full rounded-lg skeleton-box" />
+              <div className="h-4 w-5/6 rounded-lg skeleton-box" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="h-24 rounded-2xl border-2 border-slate-200 dark:border-slate-800 skeleton-box" />
+              <div className="h-24 rounded-2xl border-2 border-slate-200 dark:border-slate-800 skeleton-box" />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Empty State before running check */}
+      {!result && !isAnalyzing && !errorMessage && (
+        <section className="bg-white/90 dark:bg-slate-900/90 border-2 border-dashed border-slate-900/60 dark:border-slate-700 rounded-3xl p-6 md:p-8 text-center space-y-4">
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-blue-100 dark:bg-indigo-950/60 border-2 border-slate-900 flex items-center justify-center text-blue-600 dark:text-cyan-400 shadow-[2px_2px_0_0_#0f172a]">
+            <Shield className="w-6 h-6" />
+          </div>
+          <div className="space-y-1.5 max-w-lg mx-auto">
+            <h3 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+              Sẵn sàng kiểm chứng tin tức đa nguồn
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Chọn một tình huống mẫu phía trên hoặc dán nội dung, đường dẫn cần kiểm tra rồi nhấn <strong>Kiểm tra bằng AI</strong> để xem kết quả đối chiếu tức thì.
             </p>
-          </div>
-
-          <div className="w-full max-w-md mx-auto bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden border border-slate-900">
-            <div className="h-full bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-400 animate-shimmer" style={{ width: '100%' }} />
           </div>
         </section>
       )}

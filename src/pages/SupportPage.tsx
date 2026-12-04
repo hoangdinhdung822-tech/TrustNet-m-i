@@ -315,10 +315,11 @@ export const SupportPage: React.FC = () => {
                 Đồng cảm & Không phán xét
               </span>
               <button
+                type="button"
                 onClick={() => setIsBreathingOpen(!isBreathingOpen)}
-                className="inline-flex items-center gap-1.5 text-xs font-black text-amber-900 dark:text-amber-200 bg-amber-200 hover:bg-amber-300 dark:bg-amber-500/20 px-3.5 py-1 rounded-full border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] hover:-translate-y-0.5 transition-all cursor-pointer"
+                className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-black text-amber-950 dark:text-amber-200 bg-amber-200 hover:bg-amber-300 dark:bg-amber-500/20 px-4 py-2 rounded-full border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] hover:-translate-y-0.5 transition-all duration-200 ease-in-out cursor-pointer"
               >
-                <Wind className="w-3.5 h-3.5 text-amber-700" />
+                <Wind className="w-3.5 h-3.5 text-amber-800 dark:text-amber-300" />
                 <span>{isBreathingOpen ? 'Ẩn trợ thở 4-7-8' : '🌿 Bài tập thở thư giãn 4-7-8'}</span>
               </button>
             </div>
@@ -326,16 +327,17 @@ export const SupportPage: React.FC = () => {
 
           <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
             <button
+              type="button"
               onClick={handleClearChat}
-              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 text-slate-800 dark:text-white border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] text-xs font-black hover:-translate-y-0.5 transition-all cursor-pointer"
+              className="min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-900 dark:text-white border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] text-xs font-black hover:-translate-y-0.5 transition-all duration-200 ease-in-out cursor-pointer"
               title="Làm mới cuộc trò chuyện"
             >
-              <RefreshCw className="w-4 h-4 text-blue-600" />
+              <RefreshCw className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
               <span>Bắt đầu cuộc trò chuyện mới</span>
             </button>
             <a
               href="tel:111"
-              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] hover:-translate-y-0.5 transition-all"
+              className="min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] hover:-translate-y-0.5 transition-all duration-200 ease-in-out"
             >
               <Phone className="w-4 h-4" />
               <span>Gọi Tổng Đài 111 (Khẩn cấp 24/7)</span>
@@ -424,7 +426,7 @@ export const SupportPage: React.FC = () => {
         
         {/* Left Column: Interactive Chat Room (8 cols) */}
         <div className="lg:col-span-8 flex flex-col space-y-4">
-          <div className="rounded-3xl overflow-hidden border-2 border-slate-900 bg-white dark:bg-slate-950 flex flex-col shadow-[4px_4px_0_0_#0f172a]" style={{ height: '620px' }}>
+          <div className="rounded-3xl overflow-hidden border-2 border-slate-900 bg-white dark:bg-slate-950 flex flex-col shadow-[4px_4px_0_0_#0f172a] h-[540px] sm:h-[620px]">
             
             {/* Chat Bar Header */}
             <div className="flex items-center justify-between px-5 py-3.5 border-b-2 border-slate-900 bg-slate-50 dark:bg-slate-900">

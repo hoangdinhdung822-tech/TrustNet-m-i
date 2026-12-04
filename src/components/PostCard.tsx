@@ -137,7 +137,7 @@ export const PostCard: React.FC<Props> = ({
 
       {/* Post Text Body */}
       <div className="text-sm md:text-base text-slate-800 dark:text-slate-200 leading-relaxed space-y-3 mb-4 font-normal">
-        <p className="whitespace-pre-line">{post.content}</p>
+        <p className="whitespace-pre-line prose-readable">{post.content}</p>
 
         {/* Source link badge if present */}
         {post.sourceUrl && (
@@ -170,13 +170,15 @@ export const PostCard: React.FC<Props> = ({
       {/* Expandable AI In-Depth Fact-Check Accordion */}
       <div className="mb-4 rounded-2xl border-2 border-slate-900 bg-mint-50/60 dark:bg-slate-950/60 overflow-hidden shadow-[2px_2px_0_0_#0f172a]">
         <button
+          type="button"
           onClick={() => setShowAiDetails(!showAiDetails)}
-          className="w-full flex items-center justify-between px-4 py-3 text-xs md:text-sm font-bold text-slate-900 dark:text-slate-300 hover:text-black dark:hover:text-white bg-mint-100/80 dark:bg-slate-900/40 hover:bg-mint-200/80 dark:hover:bg-slate-900 transition-colors border-b-2 border-slate-900"
+          aria-expanded={showAiDetails}
+          className="w-full min-h-[44px] flex items-center justify-between gap-3 px-4 py-3 text-left text-xs md:text-sm font-bold text-slate-900 dark:text-slate-200 hover:text-black dark:hover:text-white bg-mint-100/80 dark:bg-slate-900/60 hover:bg-mint-200/80 dark:hover:bg-slate-800 transition-colors border-b-2 border-slate-900 cursor-pointer"
         >
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-blue-600 dark:text-indigo-400" />
-            <span>Tại sao AI đánh giá: </span>
-            <span className={`font-black ${
+          <div className="flex items-center gap-2 min-w-0">
+            <Sparkles className="w-4 h-4 text-blue-600 dark:text-indigo-400 shrink-0" />
+            <span className="shrink-0">Tại sao AI đánh giá: </span>
+            <span className={`font-black truncate ${
               post.verificationStatus === 'verified' ? 'text-emerald-700 dark:text-emerald-400' :
               post.verificationStatus === 'suspicious' ? 'text-orange-700 dark:text-orange-400' :
               post.verificationStatus === 'debunked' ? 'text-rose-700 dark:text-rose-400' : 'text-amber-700 dark:text-amber-400'
@@ -185,7 +187,7 @@ export const PostCard: React.FC<Props> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-1 text-slate-600 dark:text-slate-400 font-bold">
+          <div className="flex items-center gap-1 text-slate-700 dark:text-slate-300 font-bold shrink-0">
             <span>{showAiDetails ? 'Thu gọn' : 'Xem chi tiết'}</span>
             {showAiDetails ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </div>
@@ -277,15 +279,18 @@ export const PostCard: React.FC<Props> = ({
         )}
       </div>
 
-      {/* Interactions Action Bar */}
-      <div className="flex items-center justify-between pt-3 border-t-2 border-slate-900/80 text-xs md:text-sm text-slate-700 dark:text-slate-400 font-bold">
+      {/* Interactions Action Bar (Touch target >= 44x44px) */}
+      <div className="flex items-center justify-between gap-1 pt-3 border-t-2 border-slate-900/80 dark:border-slate-800 text-xs md:text-sm text-slate-700 dark:text-slate-300 font-bold">
         
         {/* Like */}
         <button
+          type="button"
           onClick={() => onLikeToggle(post.id)}
-          className={`flex items-center gap-1.5 py-1.5 px-3 rounded-xl border-2 transition-all ${
+          aria-pressed={post.isLiked}
+          aria-label={`Thích bài viết (${post.likesCount})`}
+          className={`min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border-2 transition-all duration-200 ease-in-out cursor-pointer ${
             post.isLiked 
-              ? 'text-rose-600 bg-rose-100 border-slate-900 shadow-[2px_2px_0_0_#0f172a] font-black' 
+              ? 'text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-950/50 border-slate-900 shadow-[2px_2px_0_0_#0f172a] font-black' 
               : 'border-transparent hover:border-slate-900 hover:bg-mint-50 dark:hover:bg-slate-800'
           }`}
         >
@@ -295,9 +300,12 @@ export const PostCard: React.FC<Props> = ({
 
         {/* Comment Drawer Toggle */}
         <button
+          type="button"
           onClick={handleToggleComments}
-          className={`flex items-center gap-1.5 py-1.5 px-3 rounded-xl border-2 transition-colors cursor-pointer ${
-            showComments ? 'text-blue-700 bg-blue-100 border-slate-900 shadow-[2px_2px_0_0_#0f172a] font-black' : 'border-transparent hover:border-slate-900 hover:bg-mint-50 dark:hover:bg-slate-800'
+          aria-expanded={showComments}
+          aria-label={`Bình luận (${comments.length})`}
+          className={`min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border-2 transition-all duration-200 ease-in-out cursor-pointer ${
+            showComments ? 'text-blue-700 dark:text-cyan-300 bg-blue-100 dark:bg-blue-950/50 border-slate-900 shadow-[2px_2px_0_0_#0f172a] font-black' : 'border-transparent hover:border-slate-900 hover:bg-mint-50 dark:hover:bg-slate-800'
           }`}
           title="Xem và gửi bình luận"
         >
@@ -307,8 +315,10 @@ export const PostCard: React.FC<Props> = ({
 
         {/* Share Button (Mở Modal Chia sẻ ra ngoài) */}
         <button
+          type="button"
           onClick={handleShare}
-          className="flex items-center gap-1.5 py-1.5 px-3 rounded-xl border-2 border-transparent hover:border-slate-900 hover:bg-mint-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          aria-label={`Chia sẻ (${post.sharesCount})`}
+          className="min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border-2 border-transparent hover:border-slate-900 hover:bg-mint-50 dark:hover:bg-slate-800 transition-all duration-200 ease-in-out cursor-pointer"
           title="Chia sẻ bài viết ra mạng xã hội ngoài"
         >
           <Share2 className="w-4 h-4" />
@@ -317,9 +327,12 @@ export const PostCard: React.FC<Props> = ({
 
         {/* Save Bookmark */}
         <button
+          type="button"
           onClick={() => setIsSaved(!isSaved)}
-          className={`p-2 rounded-xl border-2 transition-colors ${
-            isSaved ? 'text-amber-600 bg-amber-100 border-slate-900 shadow-[2px_2px_0_0_#0f172a]' : 'border-transparent hover:border-slate-900 hover:bg-mint-50 dark:hover:bg-slate-800'
+          aria-pressed={isSaved}
+          aria-label={isSaved ? 'Bỏ lưu bài viết' : 'Lưu bài viết'}
+          className={`min-h-[44px] min-w-[44px] flex items-center justify-center p-2.5 rounded-xl border-2 transition-all duration-200 ease-in-out cursor-pointer ${
+            isSaved ? 'text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/50 border-slate-900 shadow-[2px_2px_0_0_#0f172a]' : 'border-transparent hover:border-slate-900 hover:bg-mint-50 dark:hover:bg-slate-800'
           }`}
           title={isSaved ? 'Đã lưu' : 'Lưu bài viết'}
         >
@@ -328,8 +341,10 @@ export const PostCard: React.FC<Props> = ({
 
         {/* Report Button */}
         <button
+          type="button"
           onClick={() => onReportClick(post)}
-          className="flex items-center gap-1 py-1.5 px-3 rounded-xl text-slate-600 dark:text-slate-400 hover:text-rose-600 hover:bg-rose-50 border-2 border-transparent hover:border-slate-900 transition-colors"
+          aria-label="Báo cáo nội dung đáng ngờ"
+          className="min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-slate-700 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 border-2 border-transparent hover:border-slate-900 transition-all duration-200 ease-in-out cursor-pointer"
           title="Báo cáo nội dung đáng ngờ"
         >
           <Flag className="w-4 h-4" />
@@ -480,7 +495,8 @@ export const PostCard: React.FC<Props> = ({
             <button
               type="submit"
               disabled={!newCommentText.trim()}
-              className="p-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] transition-all cursor-pointer hover:-translate-y-0.5"
+              aria-label="Gửi bình luận"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] transition-all duration-200 ease-in-out cursor-pointer hover:-translate-y-0.5"
               title="Gửi bình luận"
             >
               <Send className="w-4 h-4" />

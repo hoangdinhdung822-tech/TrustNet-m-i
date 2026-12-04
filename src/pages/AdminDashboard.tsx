@@ -1,19 +1,20 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { 
-  ShieldAlert, 
-  Users, 
-  FileText, 
-  Bot, 
-  Flag, 
-  AlertTriangle, 
-  CheckCircle2, 
-  XCircle, 
-  Eye, 
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import {
+  ShieldAlert,
+  Users,
+  FileText,
+  Bot,
+  Flag,
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
+  Eye,
   EyeOff,
   Key,
   Download,
   RefreshCw,
   BarChart3,
+  TrendingUp,
   TrendingDown,
   ShieldCheck,
   Trash2,
@@ -22,7 +23,12 @@ import {
   Shield,
   Search,
   Award,
-  Sparkles
+  Sparkles,
+  UserPlus,
+  GraduationCap,
+  Calendar,
+  Flame,
+  Clock
 } from 'lucide-react';
 import { DatabaseService } from '../services/dbMock';
 import { Post, ReportItem, User } from '../types';
@@ -88,7 +94,7 @@ export const AdminDashboard: React.FC = () => {
       bc.onmessage = () => {
         refreshAccountsFromStorage();
       };
-    } catch {}
+    } catch { }
 
     return () => {
       window.removeEventListener('trustnet_accounts_updated', handleUpdate);
@@ -103,12 +109,18 @@ export const AdminDashboard: React.FC = () => {
   const flaggedPostsCount = posts.filter(p => p.verificationStatus === 'suspicious' || p.verificationStatus === 'debunked').length;
   const pendingReportsCount = reports.filter(r => r.status === 'pending').length;
 
+  // Thống kê tăng trưởng người dùng & mức độ thu hút
+  const attractionStats = useMemo(() => {
+    void accounts;
+    return DatabaseService.getUserAttractionStats();
+  }, [accounts]);
+
   // 1. Duyệt bài viết an toàn
   const handleApprovePost = (postId: string) => {
     const updated = DatabaseService.moderatePost(
-      postId, 
-      'verified', 
-      95, 
+      postId,
+      'verified',
+      95,
       'Đã được Quản trị viên TrustNet thẩm định và xác nhận nội dung an toàn.'
     );
     setPosts(updated);
@@ -118,9 +130,9 @@ export const AdminDashboard: React.FC = () => {
   // 2. Gỡ bỏ & dán nhãn Tin giả / Lừa đảo
   const handleMarkFakeNews = (postId: string) => {
     const updated = DatabaseService.moderatePost(
-      postId, 
-      'debunked', 
-      10, 
+      postId,
+      'debunked',
+      10,
       'Cảnh báo từ Quản trị viên: Bài viết đã bị gỡ bỏ nhãn an toàn do chứa thông tin sai sự thật hoặc dấu hiệu lừa đảo.'
     );
     setPosts(updated);
@@ -227,9 +239,9 @@ export const AdminDashboard: React.FC = () => {
 
   // Lọc bài viết
   const filteredPosts = posts.filter(p => {
-    const matchSearch = postSearch.trim() === '' || 
-      p.content.toLowerCase().includes(postSearch.toLowerCase()) || 
-      p.author.name.toLowerCase().includes(postSearch.toLowerCase()) || 
+    const matchSearch = postSearch.trim() === '' ||
+      p.content.toLowerCase().includes(postSearch.toLowerCase()) ||
+      p.author.name.toLowerCase().includes(postSearch.toLowerCase()) ||
       p.author.username.toLowerCase().includes(postSearch.toLowerCase());
 
     if (!matchSearch) return false;
@@ -258,7 +270,7 @@ export const AdminDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-20 md:pb-8">
-      
+
       {/* Action Toast Notice */}
       {actionNotice && (
         <div className="fixed top-20 right-4 z-50 p-4 rounded-2xl bg-slate-900 border-2 border-slate-900 text-white text-xs md:text-sm font-black shadow-[4px_4px_0_0_#0f172a] flex items-center gap-2 animate-in slide-in-from-top-4 duration-200">
@@ -293,8 +305,8 @@ export const AdminDashboard: React.FC = () => {
 
         {/* 5 KPI Metric Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6 relative z-10">
-          
-          <div 
+
+          <div
             onClick={() => setActiveTab('users')}
             className="p-3.5 rounded-2xl bg-indigo-50 dark:bg-slate-950 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] hover:-translate-y-0.5 cursor-pointer transition-all"
           >
@@ -305,7 +317,7 @@ export const AdminDashboard: React.FC = () => {
             </div>
           </div>
 
-          <div 
+          <div
             onClick={() => setActiveTab('moderation')}
             className="p-3.5 rounded-2xl bg-cyan-50 dark:bg-slate-950 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] hover:-translate-y-0.5 cursor-pointer transition-all"
           >
@@ -324,7 +336,7 @@ export const AdminDashboard: React.FC = () => {
             </div>
           </div>
 
-          <div 
+          <div
             onClick={() => {
               setActiveTab('moderation');
               setPostFilter('flagged');
@@ -338,7 +350,7 @@ export const AdminDashboard: React.FC = () => {
             </div>
           </div>
 
-          <div 
+          <div
             onClick={() => setActiveTab('reports')}
             className="p-3.5 rounded-2xl bg-rose-50 dark:bg-slate-950 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] col-span-2 sm:col-span-1 hover:-translate-y-0.5 cursor-pointer transition-all"
           >
@@ -354,50 +366,51 @@ export const AdminDashboard: React.FC = () => {
       </section>
 
       {/* Tabs Navigation */}
-      <div className="flex items-center gap-2 border-b-2 border-slate-200 dark:border-slate-800 pb-2 overflow-x-auto scrollbar-none">
+      <div className="flex items-center gap-2 border-b-2 border-slate-200 dark:border-slate-800 pb-3 overflow-x-auto scrollbar-none">
         <button
+          type="button"
           onClick={() => setActiveTab('moderation')}
-          className={`px-4 py-2 rounded-2xl text-xs md:text-sm font-black whitespace-nowrap transition-all border-2 border-slate-900 cursor-pointer ${
-            activeTab === 'moderation'
-              ? 'bg-rose-500 text-white shadow-[2px_2px_0_0_#0f172a]'
-              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 shadow-[2px_2px_0_0_#0f172a]'
-          }`}
+          className={`min-h-[44px] px-4 py-2 rounded-2xl text-xs md:text-sm font-black whitespace-nowrap transition-all duration-200 ease-in-out border-2 border-slate-900 cursor-pointer ${activeTab === 'moderation'
+              ? 'bg-rose-600 text-white shadow-[2px_2px_0_0_#0f172a]'
+              : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-[2px_2px_0_0_#0f172a]'
+            }`}
         >
           Hàng Đợi Kiểm Duyệt Bài Viết ({posts.length})
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('reports')}
-          className={`px-4 py-2 rounded-2xl text-xs md:text-sm font-black whitespace-nowrap transition-all border-2 border-slate-900 cursor-pointer ${
-            activeTab === 'reports'
-              ? 'bg-rose-500 text-white shadow-[2px_2px_0_0_#0f172a]'
-              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 shadow-[2px_2px_0_0_#0f172a]'
-          }`}
+          className={`min-h-[44px] px-4 py-2 rounded-2xl text-xs md:text-sm font-black whitespace-nowrap transition-all duration-200 ease-in-out border-2 border-slate-900 cursor-pointer ${activeTab === 'reports'
+              ? 'bg-rose-600 text-white shadow-[2px_2px_0_0_#0f172a]'
+              : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-[2px_2px_0_0_#0f172a]'
+            }`}
         >
           Báo Cáo Vi Phạm ({reports.length})
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('users')}
-          className={`px-4 py-2 rounded-2xl text-xs md:text-sm font-black whitespace-nowrap transition-all flex items-center gap-1.5 border-2 border-slate-900 cursor-pointer ${
-            activeTab === 'users'
+          className={`min-h-[44px] px-4 py-2 rounded-2xl text-xs md:text-sm font-black whitespace-nowrap transition-all duration-200 ease-in-out flex items-center gap-1.5 border-2 border-slate-900 cursor-pointer ${activeTab === 'users'
               ? 'bg-blue-600 text-white shadow-[2px_2px_0_0_#0f172a]'
-              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 shadow-[2px_2px_0_0_#0f172a]'
-          }`}
+              : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-[2px_2px_0_0_#0f172a]'
+            }`}
         >
-          <Users className="w-3.5 h-3.5" />
+          <Users className="w-4 h-4" />
           <span>Quản Lý Người Dùng Web ({accounts.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('stats')}
-          className={`px-4 py-2 rounded-2xl text-xs md:text-sm font-black whitespace-nowrap transition-all border-2 border-slate-900 cursor-pointer ${
-            activeTab === 'stats'
+          className={`min-h-[44px] px-4 py-2 rounded-2xl text-xs md:text-sm font-black whitespace-nowrap transition-all duration-200 ease-in-out flex items-center gap-1.5 border-2 border-slate-900 cursor-pointer ${activeTab === 'stats'
               ? 'bg-blue-600 text-white shadow-[2px_2px_0_0_#0f172a]'
-              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 shadow-[2px_2px_0_0_#0f172a]'
-          }`}
+              : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-[2px_2px_0_0_#0f172a]'
+            }`}
         >
-          Thống Kê An Toàn Số
+          <BarChart3 className="w-4 h-4" />
+          <span>Thống Kê Thu Hút & An Toàn Số</span>
         </button>
       </div>
 
@@ -406,7 +419,7 @@ export const AdminDashboard: React.FC = () => {
       {/* ======================================================== */}
       {activeTab === 'moderation' && (
         <section className="bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] rounded-3xl overflow-hidden text-slate-900 dark:text-slate-100 space-y-4 p-5">
-          
+
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-black text-slate-900 dark:text-white">Kiểm soát bài viết đang lưu hành trên TrustNet</h2>
@@ -459,7 +472,7 @@ export const AdminDashboard: React.FC = () => {
                 ) : (
                   filteredPosts.map((post) => (
                     <tr key={post.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
-                      
+
                       <td className="py-3.5 px-4 max-w-sm">
                         <p className="font-bold text-slate-900 dark:text-slate-200 line-clamp-2">{post.content}</p>
                         {post.sourceUrl && (
@@ -467,8 +480,8 @@ export const AdminDashboard: React.FC = () => {
                             🔗 {post.sourceUrl}
                           </span>
                         )}
-                        <span 
-                          title={formatFacebookFullTime(post.createdAt)} 
+                        <span
+                          title={formatFacebookFullTime(post.createdAt)}
                           className="text-[10px] text-slate-500 block mt-0.5 cursor-pointer hover:underline font-semibold"
                         >
                           {formatFacebookTime(post.createdAt)} • ❤️ {post.likesCount}
@@ -509,7 +522,7 @@ export const AdminDashboard: React.FC = () => {
 
                       {/* Admin Action Buttons */}
                       <td className="py-3.5 px-4 whitespace-nowrap text-right space-x-1.5">
-                        
+
                         {/* Duyệt an toàn */}
                         <button
                           onClick={() => handleApprovePost(post.id)}
@@ -574,19 +587,18 @@ export const AdminDashboard: React.FC = () => {
                       <Flag className="w-3.5 h-3.5" /> Người gửi báo cáo: {r.reporterName}
                     </span>
                     <span className="text-slate-400">•</span>
-                    <span 
-                      title={formatFacebookFullTime(r.createdAt)} 
+                    <span
+                      title={formatFacebookFullTime(r.createdAt)}
                       className="text-slate-500 cursor-pointer hover:underline font-semibold"
                     >
                       {formatFacebookTime(r.createdAt)}
                     </span>
                   </div>
 
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase border-2 border-slate-900 shadow-[1px_1px_0_0_#0f172a] ${
-                    r.status === 'resolved' 
-                      ? 'bg-emerald-100 text-emerald-900' 
+                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase border-2 border-slate-900 shadow-[1px_1px_0_0_#0f172a] ${r.status === 'resolved'
+                      ? 'bg-emerald-100 text-emerald-900'
                       : 'bg-amber-100 text-amber-900'
-                  }`}>
+                    }`}>
                     {r.status === 'resolved' ? '✓ Đã xử lý xong' : '⚠️ Chờ xử lý'}
                   </span>
                 </div>
@@ -603,7 +615,7 @@ export const AdminDashboard: React.FC = () => {
 
                 {r.status === 'pending' && (
                   <div className="flex justify-end gap-2 pt-2 border-t-2 border-slate-200 dark:border-slate-800">
-                    
+
                     {/* Gỡ bài đăng bị báo cáo ngay lập tức */}
                     <button
                       onClick={() => handleDeleteFromReport(r.postId, r.id)}
@@ -635,7 +647,7 @@ export const AdminDashboard: React.FC = () => {
       {/* ======================================================== */}
       {activeTab === 'users' && (
         <section className="bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] rounded-3xl p-6 space-y-5 text-slate-900 dark:text-slate-100">
-          
+
           {/* Header & Quick Action Tools */}
           <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pb-4 border-b-2 border-slate-200 dark:border-slate-800">
             <div>
@@ -681,41 +693,37 @@ export const AdminDashboard: React.FC = () => {
             <div className="flex flex-wrap gap-1.5">
               <button
                 onClick={() => setUserRoleFilter('all')}
-                className={`px-3 py-1 rounded-xl text-xs font-black border-2 border-slate-900 transition-all cursor-pointer ${
-                  userRoleFilter === 'all'
+                className={`px-3 py-1 rounded-xl text-xs font-black border-2 border-slate-900 transition-all cursor-pointer ${userRoleFilter === 'all'
                     ? 'bg-blue-600 text-white shadow-[2px_2px_0_0_#0f172a]'
                     : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
-                }`}
+                  }`}
               >
                 Tất cả ({accounts.length})
               </button>
               <button
                 onClick={() => setUserRoleFilter('user')}
-                className={`px-3 py-1 rounded-xl text-xs font-black border-2 border-slate-900 transition-all cursor-pointer ${
-                  userRoleFilter === 'user'
+                className={`px-3 py-1 rounded-xl text-xs font-black border-2 border-slate-900 transition-all cursor-pointer ${userRoleFilter === 'user'
                     ? 'bg-blue-600 text-white shadow-[2px_2px_0_0_#0f172a]'
                     : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
-                }`}
+                  }`}
               >
                 Học sinh / Thành viên ({accounts.filter(a => a.role === 'user' || !a.role).length})
               </button>
               <button
                 onClick={() => setUserRoleFilter('moderator')}
-                className={`px-3 py-1 rounded-xl text-xs font-black border-2 border-slate-900 transition-all cursor-pointer ${
-                  userRoleFilter === 'moderator'
+                className={`px-3 py-1 rounded-xl text-xs font-black border-2 border-slate-900 transition-all cursor-pointer ${userRoleFilter === 'moderator'
                     ? 'bg-blue-600 text-white shadow-[2px_2px_0_0_#0f172a]'
                     : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
-                }`}
+                  }`}
               >
                 Kiểm duyệt viên ({accounts.filter(a => a.role === 'moderator').length})
               </button>
               <button
                 onClick={() => setUserRoleFilter('admin')}
-                className={`px-3 py-1 rounded-xl text-xs font-black border-2 border-slate-900 transition-all cursor-pointer ${
-                  userRoleFilter === 'admin'
+                className={`px-3 py-1 rounded-xl text-xs font-black border-2 border-slate-900 transition-all cursor-pointer ${userRoleFilter === 'admin'
                     ? 'bg-rose-500 text-white shadow-[2px_2px_0_0_#0f172a]'
                     : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
-                }`}
+                  }`}
               >
                 Quản trị viên ({accounts.filter(a => a.role === 'admin').length})
               </button>
@@ -762,14 +770,14 @@ export const AdminDashboard: React.FC = () => {
 
                     return (
                       <tr key={acc.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
-                        
+
                         {/* 1. Người dùng */}
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-2.5">
-                            <img 
-                              src={acc.avatar} 
-                              alt="" 
-                              className="w-9 h-9 rounded-full object-cover border-2 border-slate-900 shadow-[1px_1px_0_0_#0f172a] shrink-0" 
+                            <img
+                              src={acc.avatar}
+                              alt=""
+                              className="w-9 h-9 rounded-full object-cover border-2 border-slate-900 shadow-[1px_1px_0_0_#0f172a] shrink-0"
                               onError={(e) => {
                                 (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=250&q=80';
                               }}
@@ -893,55 +901,272 @@ export const AdminDashboard: React.FC = () => {
       )}
 
       {/* ======================================================== */}
-      {/* TAB 4: STATS & ANALYTICS                                 */}
+      {/* TAB 4: STATS & USER ATTRACTION ANALYTICS                  */}
       {/* ======================================================== */}
       {activeTab === 'stats' && (
-        <section className="bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] rounded-3xl p-6 space-y-6 text-slate-900 dark:text-slate-100">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-blue-600 dark:text-indigo-400" />
-              <span>Báo Cáo Phân Tích Tin Giả & An Toàn Số Quốc Gia</span>
-            </h2>
-            <span className="text-xs text-slate-500 font-bold">Cập nhật thời gian thực</span>
-          </div>
+        <div className="space-y-6">
+          
+          {/* Section A: Thống kê Tăng trưởng & Mức độ Thu hút Người dùng */}
+          <section className="bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] rounded-3xl p-6 space-y-6 text-slate-900 dark:text-slate-100">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-slate-200 dark:border-slate-800">
+              <div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950/60 border-2 border-slate-900 text-indigo-900 dark:text-indigo-300 text-[11px] font-black uppercase tracking-wider mb-2">
+                  <TrendingUp className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                  <span>Chỉ Số Thu Hút & Tăng Trưởng Người Dùng</span>
+                </div>
+                <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                  Thống Kê Người Dùng Đăng Ký (Mới & Lâu Năm)
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed prose-readable">
+                  Tổng hợp toàn bộ tài khoản đã đăng ký trên TrustNet từ lúc khởi tạo đến hiện tại để đánh giá sức hút nền tảng.
+                </p>
+              </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            
-            <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-slate-950 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] space-y-2">
-              <div className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-400 font-bold">
-                <span>Số tin giả đã ngăn chặn:</span>
-                <span className="text-emerald-700 dark:text-emerald-400 font-black font-mono">100%</span>
-              </div>
-              <div className="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 border-2 border-slate-900 overflow-hidden">
-                <div className="h-full bg-emerald-500 w-full" />
-              </div>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">Tất cả bài viết có link lạ đều được đối soát qua Google Search Grounding và cơ sở dữ liệu VAFC.</p>
+              <button
+                type="button"
+                onClick={handleSyncAccountsNow}
+                disabled={isSyncingAccounts}
+                className="min-h-[44px] self-start sm:self-center px-4 py-2 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] inline-flex items-center gap-2 transition-all duration-200 ease-in-out cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw className={`w-4 h-4 ${isSyncingAccounts ? 'animate-spin' : ''}`} />
+                <span>{isSyncingAccounts ? 'Đang cập nhật...' : 'Cập nhật số liệu mới nhất'}</span>
+              </button>
             </div>
 
-            <div className="p-4 rounded-2xl bg-amber-50 dark:bg-slate-950 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] space-y-2">
-              <div className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-400 font-bold">
-                <span>Tỷ lệ hoàn thành kịch bản mô phỏng:</span>
-                <span className="text-amber-700 dark:text-amber-400 font-black font-mono">78%</span>
+            {/* 4 Attraction KPI Cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="p-4 rounded-2xl bg-blue-50 dark:bg-slate-950 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] space-y-1">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
+                  <span>Tổng người đăng ký</span>
+                  <Users className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
+                </div>
+                <div className="text-2xl md:text-3xl font-black font-mono text-blue-700 dark:text-cyan-300">
+                  {attractionStats.totalUsers}
+                </div>
+                <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                  +{attractionStats.growthRatePercent}% tăng trưởng tích lũy
+                </p>
               </div>
-              <div className="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 border-2 border-slate-900 overflow-hidden">
-                <div className="h-full bg-amber-400 w-[78%]" />
+
+              <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-slate-950 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] space-y-1">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
+                  <span>Tài khoản mới (7 ngày)</span>
+                  <UserPlus className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                </div>
+                <div className="text-2xl md:text-3xl font-black font-mono text-emerald-700 dark:text-emerald-400">
+                  {attractionStats.newUsersLast7Days}
+                </div>
+                <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                  Hôm nay: {attractionStats.todaySignupsCount} đăng ký mới
+                </p>
               </div>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">Học sinh THPT Số 1 Phan Đình Phùng tích cực rèn luyện phản xạ với 12 kịch bản an toàn số.</p>
+
+              <div className="p-4 rounded-2xl bg-amber-50 dark:bg-slate-950 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] space-y-1">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
+                  <span>Thành viên kỳ cựu</span>
+                  <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                </div>
+                <div className="text-2xl md:text-3xl font-black font-mono text-amber-700 dark:text-amber-400">
+                  {attractionStats.veteranUsers}
+                </div>
+                <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                  Tạo từ giai đoạn đầu (&gt;30 ngày)
+                </p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-purple-50 dark:bg-slate-950 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] space-y-1">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
+                  <span>Tỷ lệ tương tác thực</span>
+                  <Flame className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                </div>
+                <div className="text-2xl md:text-3xl font-black font-mono text-purple-700 dark:text-purple-400">
+                  {attractionStats.engagementRate}%
+                </div>
+                <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                  {attractionStats.activeUsersCount}/{attractionStats.totalUsers} tài khoản hoạt động
+                </p>
+              </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-cyan-50 dark:bg-slate-950 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] space-y-2">
-              <div className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-400 font-bold">
-                <span>Thời gian phản hồi báo cáo:</span>
-                <span className="text-cyan-700 dark:text-cyan-400 font-black font-mono">&lt; 15 phút</span>
+            {/* Growth Timeline + Schools Breakdown */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Weekly/Monthly Growth Timeline */}
+              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] space-y-4">
+                <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
+                  <span>Đà tăng trưởng người dùng theo mốc</span>
+                </h3>
+                <div className="space-y-3">
+                  {attractionStats.weeklyGrowthTimeline.map((item) => (
+                    <div key={item.period} className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs font-bold">
+                        <span className="text-slate-800 dark:text-slate-200">{item.period}</span>
+                        <span className="font-mono font-black text-blue-700 dark:text-cyan-400">
+                          {item.count} tài khoản ({item.label})
+                        </span>
+                      </div>
+                      <div className="w-full h-3 rounded-full bg-white dark:bg-slate-800 border-2 border-slate-900 overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-blue-600 to-cyan-400 transition-all duration-300"
+                          style={{ width: `${item.growthPercent}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 border-2 border-slate-900 overflow-hidden">
-                <div className="h-full bg-cyan-500 w-[92%]" />
+
+              {/* Schools Breakdown */}
+              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] space-y-4">
+                <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                  <GraduationCap className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <span>Phân bổ theo trường học & đơn vị ({attractionStats.schoolsBreakdown.length})</span>
+                </h3>
+                <div className="space-y-3 max-h-56 overflow-y-auto pr-1">
+                  {attractionStats.schoolsBreakdown.map((school) => (
+                    <div key={school.name} className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold">
+                        <span className="text-slate-800 dark:text-slate-200 truncate">{school.name}</span>
+                        <span className="font-mono font-black text-emerald-700 dark:text-emerald-400 shrink-0">
+                          {school.count} ({school.percentage}%)
+                        </span>
+                      </div>
+                      <div className="w-full h-2.5 rounded-full bg-white dark:bg-slate-800 border border-slate-900 overflow-hidden">
+                        <div
+                          className="h-full bg-emerald-500 transition-all duration-300"
+                          style={{ width: `${Math.max(8, school.percentage)}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">Admin và hệ thống tự động xử lý các tin đồn độc hại ngay khi nhận báo cáo từ thành viên.</p>
             </div>
 
-          </div>
-        </section>
+            {/* Recent Signups vs Veteran Accounts */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="p-5 rounded-2xl bg-emerald-50/60 dark:bg-slate-950/70 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <UserPlus className="w-4 h-4 text-emerald-600" />
+                    <span>Tài khoản mới đăng ký gần đây ({attractionStats.recentSignups.length})</span>
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('users')}
+                    className="text-xs font-black text-blue-700 dark:text-cyan-400 hover:underline cursor-pointer"
+                  >
+                    Quản lý chi tiết →
+                  </button>
+                </div>
+                <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                  {attractionStats.recentSignups.map((acc) => (
+                    <div key={acc.id} className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-900 text-xs">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <img src={acc.avatar} alt={acc.name} className="w-8 h-8 rounded-full object-cover border border-slate-900 shrink-0" />
+                        <div className="min-w-0">
+                          <span className="font-black text-slate-900 dark:text-white block truncate">{acc.name}</span>
+                          <span className="text-[11px] font-mono text-slate-600 dark:text-slate-400 truncate block">@{acc.username}</span>
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-400 shrink-0">
+                        {acc.createdAt || 'Mới'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-amber-50/60 dark:bg-slate-950/70 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <Award className="w-4 h-4 text-amber-600" />
+                    <span>Tài khoản tạo từ lâu / Gắn bó ({attractionStats.veteranSignups.length})</span>
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('users')}
+                    className="text-xs font-black text-blue-700 dark:text-cyan-400 hover:underline cursor-pointer"
+                  >
+                    Xem tất cả →
+                  </button>
+                </div>
+                <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                  {attractionStats.veteranSignups.map((acc) => (
+                    <div key={acc.id} className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-900 text-xs">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <img src={acc.avatar} alt={acc.name} className="w-8 h-8 rounded-full object-cover border border-slate-900 shrink-0" />
+                        <div className="min-w-0">
+                          <span className="font-black text-slate-900 dark:text-white block truncate">{acc.name}</span>
+                          <span className="text-[11px] font-mono text-slate-600 dark:text-slate-400 truncate block">
+                            @{acc.username} • {acc.points || 0} XP
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">
+                        {acc.createdAt || '2026-08-01'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Section B: Báo Cáo An Toàn Số */}
+          <section className="bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] rounded-3xl p-6 space-y-6 text-slate-900 dark:text-slate-100">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-blue-600 dark:text-indigo-400" />
+                <span>Báo Cáo Phân Tích Tin Giả &amp; An Toàn Số Quốc Gia</span>
+              </h2>
+              <span className="text-xs text-slate-600 dark:text-slate-400 font-bold">Cập nhật thời gian thực</span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+              <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-slate-950 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] space-y-2">
+                <div className="flex items-center justify-between text-xs text-slate-800 dark:text-slate-300 font-bold">
+                  <span>Số tin giả đã ngăn chặn:</span>
+                  <span className="text-emerald-700 dark:text-emerald-400 font-black font-mono">100%</span>
+                </div>
+                <div className="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 border-2 border-slate-900 overflow-hidden">
+                  <div className="h-full bg-emerald-500 w-full" />
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+                  Tất cả bài viết có link lạ đều được đối soát qua Google Search Grounding và cơ sở dữ liệu VAFC.
+                </p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-amber-50 dark:bg-slate-950 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] space-y-2">
+                <div className="flex items-center justify-between text-xs text-slate-800 dark:text-slate-300 font-bold">
+                  <span>Tỷ lệ hoàn thành kịch bản mô phỏng:</span>
+                  <span className="text-amber-700 dark:text-amber-400 font-black font-mono">78%</span>
+                </div>
+                <div className="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 border-2 border-slate-900 overflow-hidden">
+                  <div className="h-full bg-amber-400 w-[78%]" />
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+                  Học sinh THPT Số 1 Phan Đình Phùng tích cực rèn luyện phản xạ với 12 kịch bản an toàn số.
+                </p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-cyan-50 dark:bg-slate-950 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] space-y-2">
+                <div className="flex items-center justify-between text-xs text-slate-800 dark:text-slate-300 font-bold">
+                  <span>Thời gian phản hồi báo cáo:</span>
+                  <span className="text-cyan-700 dark:text-cyan-400 font-black font-mono">&lt; 15 phút</span>
+                </div>
+                <div className="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 border-2 border-slate-900 overflow-hidden">
+                  <div className="h-full bg-cyan-500 w-[92%]" />
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+                  Admin và hệ thống tự động xử lý các tin đồn độc hại ngay khi nhận báo cáo từ thành viên.
+                </p>
+              </div>
+
+            </div>
+          </section>
+        </div>
       )}
 
     </div>

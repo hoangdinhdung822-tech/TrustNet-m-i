@@ -134,8 +134,10 @@ export const CreatePostModal: React.FC<Props> = ({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-600 hover:text-black dark:text-slate-400 dark:hover:text-white bg-mint-50 dark:bg-slate-800 border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] transition-all hover:-translate-y-0.5"
+            aria-label="Đóng hộp thoại tạo bài viết"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl text-slate-700 hover:text-black dark:text-slate-300 dark:hover:text-white bg-mint-50 dark:bg-slate-800 border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] transition-all duration-200 ease-in-out hover:-translate-y-0.5 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

@@ -92,8 +92,9 @@ export const HomeFeed: React.FC<Props> = ({ user, onUserUpdate, setActiveTab }) 
           </div>
 
           <button
+            type="button"
             onClick={() => setIsCreateModalOpen(true)}
-            className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs md:text-sm border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-all"
+            className="min-h-[44px] flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs md:text-sm border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-all duration-200 ease-in-out cursor-pointer"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Đăng bài & Kiểm chứng AI</span>
@@ -173,8 +174,9 @@ export const HomeFeed: React.FC<Props> = ({ user, onUserUpdate, setActiveTab }) 
           </div>
 
           <button
+            type="button"
             onClick={() => setActiveTab('scenarios')}
-            className="self-start sm:self-center shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-all"
+            className="min-h-[44px] self-start sm:self-center shrink-0 flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-all duration-200 ease-in-out cursor-pointer"
           >
             <span>Luyện tập ngay</span>
           </button>
@@ -183,27 +185,35 @@ export const HomeFeed: React.FC<Props> = ({ user, onUserUpdate, setActiveTab }) 
 
       {/* Quick Create Post Bar */}
       <div 
+        role="button"
+        tabIndex={0}
         onClick={() => setIsCreateModalOpen(true)}
-        className="p-3.5 md:p-4 rounded-3xl bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] flex items-center gap-3 cursor-pointer hover:-translate-y-0.5 transition-all group"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setIsCreateModalOpen(true);
+          }
+        }}
+        className="p-4 rounded-3xl bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] flex items-center gap-3 cursor-pointer hover:-translate-y-0.5 transition-all duration-200 ease-in-out group"
       >
         <img
           src={user.avatar}
           alt={user.name}
-          className="w-10 h-10 rounded-full object-cover border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a]"
+          className="w-10 h-10 rounded-full object-cover border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] shrink-0"
         />
-        <div className="flex-1 px-4 py-2.5 rounded-2xl bg-mint-50 dark:bg-slate-950 border-2 border-slate-900 text-xs md:text-sm text-slate-600 dark:text-slate-400 font-medium group-hover:text-slate-900 dark:group-hover:text-slate-200 transition-colors">
+        <div className="flex-1 min-h-[44px] flex items-center px-4 py-2.5 rounded-2xl bg-mint-50 dark:bg-slate-950 border-2 border-slate-900 text-xs md:text-sm text-slate-700 dark:text-slate-300 font-medium group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
           Chia sẻ thông tin mới hoặc dán đường link cần AI kiểm chứng...
         </div>
-        <button className="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-blue-600 group-hover:bg-blue-700 text-white text-xs font-black border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] transition-all">
-          <Sparkles className="w-3.5 h-3.5" />
+        <span className="min-h-[44px] flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-blue-600 group-hover:bg-blue-700 text-white text-xs font-black border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] transition-all shrink-0">
+          <Sparkles className="w-4 h-4" />
           <span className="hidden sm:inline">Kiểm tra</span>
-        </button>
+        </span>
       </div>
 
       {/* Social Feed Filter Chips */}
-      <div className="flex items-center justify-between gap-2 overflow-x-auto pb-1">
+      <div className="flex items-center justify-between gap-2 overflow-x-auto scrollbar-none pb-1">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-black text-slate-800 dark:text-slate-400 flex items-center gap-1 mr-1">
+          <span className="text-xs font-black text-slate-800 dark:text-slate-300 flex items-center gap-1 mr-1 shrink-0">
             <Filter className="w-3.5 h-3.5" /> Lọc:
           </span>
           {[
@@ -215,11 +225,13 @@ export const HomeFeed: React.FC<Props> = ({ user, onUserUpdate, setActiveTab }) 
           ].map((chip) => (
             <button
               key={chip.id}
+              type="button"
               onClick={() => setFilterStatus(chip.id)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-black whitespace-nowrap border-2 transition-all ${
+              aria-pressed={filterStatus === chip.id}
+              className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-black whitespace-nowrap border-2 transition-all duration-200 ease-in-out cursor-pointer ${
                 filterStatus === chip.id
                   ? 'bg-blue-600 text-white border-slate-900 shadow-[2px_2px_0_0_#0f172a]'
-                  : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-900 dark:border-slate-800 hover:bg-mint-100 dark:hover:text-white'
+                  : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-900 dark:border-slate-700 hover:bg-mint-100 dark:hover:bg-slate-800 dark:hover:text-white'
               }`}
             >
               {chip.label}
@@ -228,18 +240,41 @@ export const HomeFeed: React.FC<Props> = ({ user, onUserUpdate, setActiveTab }) 
         </div>
       </div>
 
-      {/* Posts Stream */}
-      <div className="space-y-5">
-        {filteredPosts.map((post) => (
-          <PostCard
-            key={post.id}
-            post={post}
-            onLikeToggle={handleLikeToggle}
-            onReportClick={(p) => setReportingPost(p)}
-            onSharePost={handleSharePost}
-            onCommentAdded={handleCommentAdded}
-          />
-        ))}
+      {/* Posts Stream & Empty State */}
+      <div className="space-y-6">
+        {filteredPosts.length === 0 ? (
+          <div className="bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] rounded-3xl p-8 text-center space-y-4">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-mint-100 dark:bg-slate-800 border-2 border-slate-900 flex items-center justify-center text-blue-600 dark:text-cyan-400">
+              <Filter className="w-6 h-6" />
+            </div>
+            <div className="space-y-1.5 max-w-md mx-auto">
+              <h3 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+                Chưa có bài viết nào ở trạng thái này
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Thử chuyển bộ lọc sang trạng thái khác hoặc đăng một bài viết mới để AI TrustNet kiểm chứng ngay.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setFilterStatus('all')}
+              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] cursor-pointer"
+            >
+              Xem tất cả bài viết
+            </button>
+          </div>
+        ) : (
+          filteredPosts.map((post) => (
+            <PostCard
+              key={post.id}
+              post={post}
+              onLikeToggle={handleLikeToggle}
+              onReportClick={(p) => setReportingPost(p)}
+              onSharePost={handleSharePost}
+              onCommentAdded={handleCommentAdded}
+            />
+          ))
+        )}
       </div>
 
       {/* Create Post Modal */}
