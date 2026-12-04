@@ -34,6 +34,22 @@ export function App() {
     }
   }, [isDark]);
 
+  // Luôn cuộn lên đầu trang khi chuyển sang bất kỳ thanh tác vụ nào hoặc đăng nhập/đăng xuất
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [activeTab, isLoggedIn]);
+
+  const handleSelectTab = (tab: string) => {
+    if (tab === activeTab) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+      return;
+    }
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  };
+
   const handleUserUpdate = (updated: User) => {
     setCurrentUser({ ...updated });
   };
@@ -41,6 +57,7 @@ export function App() {
   const handleLoginSuccess = (user: User) => {
     setCurrentUser(user);
     setIsLoggedIn(true);
+    setActiveTab('feed');
   };
 
   const handleLogout = () => {
@@ -50,12 +67,12 @@ export function App() {
 
   const handleGlobalSearch = (query: string) => {
     setGlobalSearchQuery(query);
-    setActiveTab('search');
+    handleSelectTab('search');
   };
 
   const handleQuickFactCheck = (claim: string) => {
     setQuickClaimText(claim);
-    setActiveTab('factcheck');
+    handleSelectTab('factcheck');
   };
 
   // Nếu người dùng chưa đăng nhập, bắt buộc hiển thị màn hình Đăng nhập / Tạo tài khoản
@@ -90,7 +107,7 @@ export function App() {
       {/* Left Fixed Full-Height Desktop Sidebar (Spacious Reference Architecture) */}
       <Sidebar
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleSelectTab}
         isAdminMode={isAdminMode}
         user={currentUser}
         onLogout={handleLogout}
@@ -101,7 +118,7 @@ export function App() {
         <Navbar
           user={currentUser}
           activeTab={activeTab}
-          setActiveTab={setActiveTab}
+          setActiveTab={handleSelectTab}
           isDark={isDark}
           setIsDark={setIsDark}
           isAdminMode={isAdminMode}
@@ -116,14 +133,14 @@ export function App() {
             <HomeFeed
               user={currentUser}
               onUserUpdate={handleUserUpdate}
-              setActiveTab={setActiveTab}
+              setActiveTab={handleSelectTab}
               onQuickFactCheck={handleQuickFactCheck}
             />
           )}
 
           {activeTab === 'school' && (
             <SchoolIntroPage
-              setActiveTab={setActiveTab}
+              setActiveTab={handleSelectTab}
             />
           )}
 
@@ -180,7 +197,7 @@ export function App() {
                   Thanh tác vụ và khu vực kiểm duyệt này chỉ dành riêng cho tài khoản Quản trị viên của TrustNet. Vui lòng đăng nhập bằng tài khoản admin được cấp để truy cập.
                 </p>
                 <button
-                  onClick={() => setActiveTab('feed')}
+                  onClick={() => handleSelectTab('feed')}
                   className="min-h-[44px] px-6 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-200 ease-in-out cursor-pointer"
                 >
                   Quay lại Trang chủ
@@ -196,7 +213,7 @@ export function App() {
       {/* Mobile Bottom Navigation */}
       <MobileNav
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleSelectTab}
       />
 
     </div>

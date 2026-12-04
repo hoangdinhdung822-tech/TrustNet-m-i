@@ -158,15 +158,20 @@ export const SupportPage: React.FC = () => {
     setBreathCount(4);
   };
 
-  // Auto-scroll
+  // Auto-scroll chỉ trong khung chat (không kéo trang web bên ngoài xuống dưới)
   const scrollToBottom = useCallback((smooth = true) => {
-    messagesEndRef.current?.scrollIntoView({
-      behavior: smooth ? 'smooth' : 'instant',
+    const container = chatContainerRef.current;
+    if (!container) return;
+    container.scrollTo({
+      top: container.scrollHeight,
+      behavior: smooth ? 'smooth' : 'auto',
     });
   }, []);
 
   useEffect(() => {
-    scrollToBottom();
+    if (messages.length > 1) {
+      scrollToBottom();
+    }
   }, [messages, scrollToBottom]);
 
   // Handle scroll detection
