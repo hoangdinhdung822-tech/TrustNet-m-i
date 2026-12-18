@@ -7,18 +7,21 @@ import { GoogleGenAI } from '@google/genai';
 // =====================================================================
 
 function normalizeModelName(model?: string): string {
-  if (!model) return 'gemini-2.0-flash';
+  if (!model) return 'gemini-3.5-flash-lite';
   let clean = model.replace(/[\u2010\u2011\u2012\u2013\u2014\u2015\u2212\uFE58\uFE63\uFF0D]/g, '-').trim();
   if (clean.startsWith('models/')) clean = clean.replace(/^models\//, '');
-  if (clean.includes('1.5') || clean.includes('2.5') || (!clean.startsWith('gemini-'))) {
-    return 'gemini-2.0-flash';
+  if (clean.includes('pro') && !clean.includes('1.5') && !clean.includes('2.0')) {
+    return 'gemini-3.1-pro-preview';
+  }
+  if (clean.includes('1.5') || clean.includes('2.0') || !clean.startsWith('gemini-')) {
+    return 'gemini-3.5-flash-lite';
   }
   return clean;
 }
 
 const GEMINI_CONFIG = {
-  PRIMARY_MODEL: normalizeModelName(process.env.GEMINI_FACT_CHECK_MODEL || process.env.GEMINI_MODEL || 'gemini-2.0-flash'),
-  FALLBACK_MODEL: 'gemini-2.0-flash-lite'
+  PRIMARY_MODEL: normalizeModelName(process.env.GEMINI_FACT_CHECK_MODEL || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'),
+  FALLBACK_MODELS: ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.1-pro-preview']
 } as const;
 
 // --- TYPE DEFINITIONS ---
@@ -535,7 +538,7 @@ BẮT BUỘC TRẢ VỀ 1 ĐỐI TƯỢNG JSON HỢP LỆ DUY NHẤT (KHÔNG có
 
     const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: 45000 } });
     const primaryModel = normalizeModelName(requestedModel || GEMINI_CONFIG.PRIMARY_MODEL);
-    const fallbackModel = GEMINI_CONFIG.FALLBACK_MODEL;
+    const candidateModels = Array.from(new Set([primaryModel, ...GEMINI_CONFIG.FALLBACK_MODELS]));
 
     let geminiResponse: any = null;
     let resolvedModel = primaryModel;
@@ -561,59 +564,48 @@ BẮT BUỘC TRẢ VỀ 1 ĐỐI TƯỢNG JSON HỢP LỆ DUY NHẤT (KHÔNG có
       }
     }
 
-    // Attempt 1: Primary model + Search
-    console.log('[GEMINI_CALL]', { model: primaryModel, search: true, remaining: remaining() });
-    try {
-      const r1 = await callGemini(primaryModel, true, Math.min(remaining() - 5000, 40000));
-      if (r1?.candidates?.length > 0) {
-        geminiResponse = r1;
-        groundingSearchUsed = true;
-        pipelineLog.push(`[4/7] ✅ Gemini ${primaryModel} + Google Search: OK`);
-      }
-    } catch (e1: any) {
-      lastError = e1;
-      const msg = (e1?.message || '').toLowerCase();
-      console.warn('[GEMINI_CALL_FAIL]', { model: primaryModel, error: msg.slice(0, 100) });
+    // Attempt with resilient model fallback chain (gemini-3.5-flash-lite -> gemini-2.5-flash -> gemini-3.1-pro-preview)
+    for (const modelToTry of candidateModels) {
+      if (geminiResponse || remaining() < 12000) break;
 
-      if (msg.includes('api_key_invalid') || msg.includes('api key not valid')) {
-        return sendJson(res, 500, { success: false, code: 'API_KEY_INVALID', message: 'GEMINI_API_KEY không hợp lệ hoặc đã bị vô hiệu hóa trên Google AI Studio.' });
-      }
-      if (msg.includes('not found') || msg.includes('unsupported model')) {
-        return sendJson(res, 400, { success: false, code: 'MODEL_UNAVAILABLE', message: `Mô hình ${primaryModel} không khả dụng: ${e1.message}` });
-      }
-
-      // Attempt 2: Primary model, no search (quota fallback)
-      if (isQuotaError(e1) && remaining() > 15000) {
-        pipelineLog.push('[4/7] ⚠️ Search quota hit, thử không có Search Grounding...');
-        try {
-          const r2 = await callGemini(primaryModel, false, Math.min(remaining() - 5000, 30000));
-          if (r2?.candidates?.length > 0) {
-            geminiResponse = r2;
-            groundingSearchUsed = false;
-            pipelineLog.push(`[4/7] ✅ Gemini ${primaryModel} (no search): OK`);
-          }
-        } catch (e2: any) {
-          lastError = e2;
-          console.warn('[GEMINI_CALL_FAIL_2]', { error: (e2?.message || '').slice(0, 100) });
+      console.log('[GEMINI_CALL]', { model: modelToTry, search: true, remaining: remaining() });
+      try {
+        const r = await callGemini(modelToTry, true, Math.min(remaining() - 4000, 38000));
+        if (r?.candidates?.length > 0) {
+          geminiResponse = r;
+          resolvedModel = modelToTry;
+          groundingSearchUsed = true;
+          pipelineLog.push(`[4/7] ✅ Gemini ${modelToTry} + Google Search: OK`);
+          break;
         }
-      }
+      } catch (e: any) {
+        lastError = e;
+        const msg = (e?.message || '').toLowerCase();
+        console.warn('[GEMINI_CALL_FAIL]', { model: modelToTry, error: msg.slice(0, 120) });
 
-      // Attempt 3: Fallback model
-      if (!geminiResponse && primaryModel !== fallbackModel && remaining() > 15000) {
-        pipelineLog.push(`[4/7] ⚠️ Fallback sang ${fallbackModel}...`);
-        try {
-          const useSearchFb = !isQuotaError(lastError);
-          const r3 = await callGemini(fallbackModel, useSearchFb, Math.min(remaining() - 3000, 25000));
-          if (r3?.candidates?.length > 0) {
-            geminiResponse = r3;
-            resolvedModel = fallbackModel;
-            groundingSearchUsed = useSearchFb;
-            pipelineLog.push(`[4/7] ✅ Fallback ${fallbackModel}: OK`);
-          }
-        } catch (e3: any) {
-          lastError = e3;
-          console.warn('[GEMINI_FALLBACK_FAIL]', { error: (e3?.message || '').slice(0, 100) });
+        if (msg.includes('api_key_invalid') || msg.includes('api key not valid')) {
+          return sendJson(res, 500, { success: false, code: 'API_KEY_INVALID', message: 'GEMINI_API_KEY không hợp lệ hoặc đã bị vô hiệu hóa trên Google AI Studio.' });
         }
+
+        // Nếu bị giới hạn quota search hoặc tool không hỗ trợ, thử gọi model này không kèm Search Grounding
+        if ((isQuotaError(e) || msg.includes('search') || msg.includes('tool')) && remaining() > 14000) {
+          pipelineLog.push(`[4/7] ⚠️ ${modelToTry} gặp giới hạn Search, thử không có Search Grounding...`);
+          try {
+            const rNoSearch = await callGemini(modelToTry, false, Math.min(remaining() - 3000, 25000));
+            if (rNoSearch?.candidates?.length > 0) {
+              geminiResponse = rNoSearch;
+              resolvedModel = modelToTry;
+              groundingSearchUsed = false;
+              pipelineLog.push(`[4/7] ✅ Gemini ${modelToTry} (no search): OK`);
+              break;
+            }
+          } catch (e2: any) {
+            lastError = e2;
+            console.warn('[GEMINI_CALL_NO_SEARCH_FAIL]', { model: modelToTry, error: (e2?.message || '').slice(0, 120) });
+          }
+        }
+
+        pipelineLog.push(`[4/7] ⚠️ Chuyển sang mô hình dự phòng tiếp theo sau lỗi ${modelToTry}...`);
       }
     }
 
