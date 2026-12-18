@@ -100,8 +100,8 @@ export interface ProcessedVerificationImage {
  */
 export const processVerificationImage = (
   file: File,
-  maxDimension: number = 1400,
-  quality: number = 0.85
+  maxDimension: number = 1024,
+  quality: number = 0.80
 ): Promise<ProcessedVerificationImage> => {
   return new Promise((resolve, reject) => {
     if (!file.type.startsWith('image/')) {

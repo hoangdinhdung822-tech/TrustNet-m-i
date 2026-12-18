@@ -209,16 +209,18 @@ export class AiVerificationService {
           }
         }
 
-        // Chuyển đổi các thông báo lỗi kỹ thuật tiếng Anh về Quota / Rate Limit thành tiếng Việt dễ hiểu
+        // Chỉ chuyển đổi thông báo lỗi kỹ thuật tiếng Anh về Quota / Rate Limit sang tiếng Việt (giữ nguyên thông báo tiếng Việt chi tiết từ server)
         const lowerMsg = (errorMsg || '').toLowerCase();
+        const isAlreadyVietnamese = /[àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]/i.test(errorMsg || '');
         if (
-          response.status === 429 ||
-          data?.code === 'GEMINI_QUOTA_EXCEEDED' ||
-          lowerMsg.includes('quota') ||
-          lowerMsg.includes('exceeded your current quota') ||
-          lowerMsg.includes('rate-limit') ||
-          lowerMsg.includes('rate limit') ||
-          lowerMsg.includes('resource_exhausted')
+          !isAlreadyVietnamese &&
+          (response.status === 429 ||
+            data?.code === 'GEMINI_QUOTA_EXCEEDED' ||
+            lowerMsg.includes('quota') ||
+            lowerMsg.includes('exceeded your current quota') ||
+            lowerMsg.includes('rate-limit') ||
+            lowerMsg.includes('rate limit') ||
+            lowerMsg.includes('resource_exhausted'))
         ) {
           errorMsg = 'Tài khoản Google Gemini đã chạm giới hạn hạn mức (Quota Exceeded / Rate Limit). Vui lòng đợi 1–2 phút rồi bấm "Thử lại ngay" hoặc kiểm tra lại hạn mức trên Google AI Studio.';
         }

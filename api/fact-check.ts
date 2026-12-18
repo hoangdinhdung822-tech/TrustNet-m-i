@@ -20,8 +20,14 @@ function normalizeModelName(model?: string): string {
 }
 
 const GEMINI_CONFIG = {
-  PRIMARY_MODEL: normalizeModelName(process.env.GEMINI_FACT_CHECK_MODEL || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'),
-  FALLBACK_MODELS: ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.1-pro-preview']
+  PRIMARY_MODEL: normalizeModelName(process.env.GEMINI_FACT_CHECK_MODEL || process.env.GEMINI_MODEL || 'gemini-2.5-flash'),
+  FALLBACK_MODELS: [
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-3.5-flash-lite',
+    'gemini-3-flash-preview',
+    'gemini-3.1-pro-preview'
+  ]
 } as const;
 
 // --- TYPE DEFINITIONS ---
@@ -593,13 +599,14 @@ BẮT BUỘC TRẢ VỀ 1 ĐỐI TƯỢNG JSON HỢP LỆ DUY NHẤT (KHÔNG có
       }
     }
 
-    // Attempt with resilient model fallback chain (gemini-3.5-flash-lite -> gemini-2.5-flash -> gemini-3.1-pro-preview)
+    // Attempt with resilient multi-model fallback chain across separate Gemini quota buckets
+    const triedModelsSummary: string[] = [];
     for (const modelToTry of candidateModels) {
-      if (geminiResponse || remaining() < 12000) break;
+      if (geminiResponse || remaining() < 10000) break;
 
       console.log('[GEMINI_CALL]', { model: modelToTry, search: true, remaining: remaining() });
       try {
-        const r = await callGemini(modelToTry, true, Math.min(remaining() - 4000, 38000));
+        const r = await callGemini(modelToTry, true, Math.min(remaining() - 4000, 26000));
         if (r?.candidates?.length > 0) {
           geminiResponse = r;
           resolvedModel = modelToTry;
@@ -610,17 +617,22 @@ BẮT BUỘC TRẢ VỀ 1 ĐỐI TƯỢNG JSON HỢP LỆ DUY NHẤT (KHÔNG có
       } catch (e: any) {
         lastError = e;
         const msg = (e?.message || '').toLowerCase();
+        triedModelsSummary.push(`${modelToTry}(search): ${isQuotaError(e) ? '429' : (msg.includes('not found') || msg.includes('no longer available') ? '404' : 'err')}`);
         console.warn('[GEMINI_CALL_FAIL]', { model: modelToTry, error: msg.slice(0, 120) });
 
         if (msg.includes('api_key_invalid') || msg.includes('api key not valid')) {
           return sendJson(res, 500, { success: false, code: 'API_KEY_INVALID', message: 'GEMINI_API_KEY không hợp lệ hoặc đã bị vô hiệu hóa trên Google AI Studio.' });
         }
 
-        // Nếu bị giới hạn quota search hoặc tool không hỗ trợ, thử gọi model này không kèm Search Grounding
-        if ((isQuotaError(e) || msg.includes('search') || msg.includes('tool')) && remaining() > 14000) {
+        // Nếu model không tồn tại (404), chuyển thẳng sang model khác không cần gọi lại no-search
+        const isModelMissing = msg.includes('not found') || msg.includes('no longer available') || msg.includes('unsupported model');
+        const isHardZeroQuota = msg.includes('limit: 0');
+
+        // Nếu bị giới hạn quota search hoặc tool không hỗ trợ (nhưng không phải limit: 0 toàn model), thử gọi không kèm Search Grounding
+        if (!isModelMissing && !isHardZeroQuota && (isQuotaError(e) || msg.includes('search') || msg.includes('tool')) && remaining() > 12000) {
           pipelineLog.push(`[4/7] ⚠️ ${modelToTry} gặp giới hạn Search, thử không có Search Grounding...`);
           try {
-            const rNoSearch = await callGemini(modelToTry, false, Math.min(remaining() - 3000, 25000));
+            const rNoSearch = await callGemini(modelToTry, false, Math.min(remaining() - 3000, 20000));
             if (rNoSearch?.candidates?.length > 0) {
               geminiResponse = rNoSearch;
               resolvedModel = modelToTry;
@@ -630,6 +642,7 @@ BẮT BUỘC TRẢ VỀ 1 ĐỐI TƯỢNG JSON HỢP LỆ DUY NHẤT (KHÔNG có
             }
           } catch (e2: any) {
             lastError = e2;
+            triedModelsSummary.push(`${modelToTry}(plain): ${isQuotaError(e2) ? '429' : 'err'}`);
             console.warn('[GEMINI_CALL_NO_SEARCH_FAIL]', { model: modelToTry, error: (e2?.message || '').slice(0, 120) });
           }
         }
@@ -645,7 +658,11 @@ BẮT BUỘC TRẢ VỀ 1 ĐỐI TƯỢNG JSON HỢP LỆ DUY NHẤT (KHÔNG có
         return sendJson(res, 504, { success: false, code: 'GEMINI_TIMEOUT', message: 'AI mất quá nhiều thời gian để phản hồi. Vui lòng thử lại.' });
       }
       if (isQuotaError(lastError)) {
-        return sendJson(res, 429, { success: false, code: 'QUOTA_EXCEEDED', message: 'API Gemini đã đạt giới hạn hạn mức (Quota). Vui lòng đợi 1-2 phút rồi thử lại.' });
+        return sendJson(res, 429, {
+          success: false,
+          code: 'QUOTA_EXCEEDED',
+          message: `API Gemini đã chạm giới hạn hạn mức (Quota) trên tất cả các mô hình dự phòng (${triedModelsSummary.join(', ')}). Vui lòng đợi 1–2 phút rồi thử lại hoặc kiểm tra/đổi GEMINI_API_KEY mới trên Google AI Studio.`
+        });
       }
       if (finalMsg.includes('503') || finalMsg.includes('overloaded')) {
         return sendJson(res, 503, { success: false, code: 'AI_OVERLOADED', message: 'Dịch vụ AI đang quá tải. Vui lòng thử lại sau giây lát.' });
