@@ -25,9 +25,9 @@ import { SupportChatService, SupportMessage } from '../services/supportService';
 // ========================================
 
 const GREETING_VARIANTS = [
-  `Chào bạn 💙\nNếu bạn vừa trải qua một vụ lừa đảo hay sự cố trên mạng, trước hết xin bạn hãy hít một hơi thật sâu và ngồi xuống nghỉ ngơi một chút.\n\nBạn không cần phải tự trách mình. Những kẻ lừa đảo ngày nay sử dụng các kịch bản tâm lý cực kỳ tinh vi, đánh vào lòng tốt hoặc nỗi sợ hãi để ép nạn nhân hành động vội vàng.\n\nBạn hoàn toàn an toàn ở đây. Hãy kể cho mình nghe chuyện gì đã xảy ra, mình sẽ luôn lắng nghe và đồng hành cùng bạn tìm hướng giải quyết.`,
-  `Chào bạn 💙\nMình là Trợ Lý Tư Vấn Tâm Lý TrustNet. Mình ở đây để lắng nghe và chia sẻ cùng bạn.\n\nDù bạn đang bàng hoàng, lo sợ, xót xa hay tự dằn vặt — tất cả những cảm xúc đó đều hoàn toàn tự nhiên và dễ hiểu của bất kỳ ai trong hoàn cảnh này.\n\nHãy chia sẻ với mình khi bạn đã sẵn sàng. Không có ai phán xét bạn ở đây cả.`,
-  `Chào bạn 💙\nNếu bạn đang cảm thấy bất lực hay mệt mỏi vì một chuyện vừa xảy ra trên không gian mạng, xin hãy nhớ rằng: Bạn không hề đơn độc.\n\nLừa đảo trực tuyến có thể xảy ra với bất kỳ ai, và việc bị lừa không hề nói lên điều gì xấu về trí tuệ hay phẩm giá của bạn.\n\nMình sẵn sàng lắng nghe câu chuyện của bạn và cùng bạn thực hiện các bước xử lý tiếp theo.`,
+  `Chào bạn 💙 Mình là **TrustNet Care** — cứ coi mình như một người bạn thân đang ngồi ngay cạnh bạn nhé.\n\nNếu bạn vừa gặp phải chuyện lừa đảo, bị đe dọa trên mạng hay đang thấy lòng nặng trĩu, trước tiên cứ hít một hơi thật sâu đã. Ở đây hoàn toàn không có ai phán xét hay trách móc bạn cả.\n\nKhi nào sẵn sàng, cứ kể mình nghe chuyện gì vừa xảy ra nhé — mình lắng nghe và cùng bạn gỡ rối từng bước một 🌿.`,
+  `Này bạn ơi, mình ở đây rồi 💙.\n\nDù bạn đang hoảng, buồn, ấm ức hay tự trách mình vì một sự cố trên mạng — cảm xúc đó hoàn toàn bình thường thôi, đừng gồng gánh một mình nhé.\n\nBạn cứ nhắn thoải mái như đang tâm sự với bạn thân, mình sẽ đọc thật kỹ và cùng bạn tìm cách xử lý hợp lý nhất.`,
+  `Chào bạn 💙 Bạn không phải đối mặt với chuyện này một mình đâu.\n\nBất kỳ ai cũng có thể gặp rắc rối hay sập bẫy tinh vi trên không gian mạng — điều đó không hề nói lên điều gì xấu về bạn cả. Cứ kể cho mình nghe chuyện bạn đang lo lắng nhất lúc này nhé, mình luôn ở đây lắng nghe 🌿.`,
 ];
 
 // ========================================
@@ -704,6 +704,28 @@ interface ChatBubbleProps {
   message: SupportMessage;
 }
 
+// Render gọn **bold** và *italic* trong lời nhắn để tự nhiên, không hiện dấu * thô
+const renderFormattedContent = (text: string) => {
+  const tokens = text.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*)/g);
+  return tokens.map((token, idx) => {
+    if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
+      return (
+        <strong key={idx} className="font-black text-slate-950 dark:text-white">
+          {token.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (token.startsWith('*') && token.endsWith('*') && token.length > 2) {
+      return (
+        <em key={idx} className="italic text-slate-800 dark:text-slate-200">
+          {token.slice(1, -1)}
+        </em>
+      );
+    }
+    return <React.Fragment key={idx}>{token}</React.Fragment>;
+  });
+};
+
 const ChatBubble: React.FC<ChatBubbleProps> = ({ message }) => {
   const isUser = message.role === 'user';
   const isHighRisk = message.riskLevel === 'HIGH';
@@ -711,15 +733,17 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({ message }) => {
   const getEmotionBadge = (emotion?: string) => {
     switch (emotion) {
       case 'SELF_BLAME':
-        return { label: 'Xoa dịu tự trách', bg: 'bg-indigo-100 text-indigo-900 border-slate-900' };
+        return { label: 'Đừng tự trách nhé 💙', bg: 'bg-indigo-100 text-indigo-900 border-slate-900' };
       case 'PANICKED':
-        return { label: 'Trấn an hoảng loạn', bg: 'bg-rose-100 text-rose-900 border-slate-900' };
+        return { label: 'Ở bên bạn ngay lúc này', bg: 'bg-rose-100 text-rose-900 border-slate-900' };
       case 'WORRIED':
-        return { label: 'Đồng cảm & định hướng', bg: 'bg-amber-100 text-amber-900 border-slate-900' };
+        return { label: 'Cùng bạn gỡ rối', bg: 'bg-amber-100 text-amber-900 border-slate-900' };
+      case 'SAD':
+        return { label: 'Ôm bạn một cái 💙', bg: 'bg-sky-100 text-sky-900 border-slate-900' };
       case 'POSSIBLE_SELF_HARM':
-        return { label: 'Cảnh báo khẩn cấp', bg: 'bg-red-200 text-red-900 border-slate-900' };
+        return { label: 'Cần hỗ trợ khẩn cấp', bg: 'bg-red-200 text-red-900 border-slate-900' };
       default:
-        return { label: 'Lắng nghe & thấu cảm', bg: 'bg-teal-100 text-teal-900 border-slate-900' };
+        return { label: 'Đang lắng nghe bạn', bg: 'bg-teal-100 text-teal-900 border-slate-900' };
     }
   };
 
@@ -763,7 +787,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({ message }) => {
               : 'rounded-2xl rounded-tl-md bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-[2px_2px_0_0_#0f172a] font-medium'
           }`}
         >
-          {message.content}
+          {isUser ? message.content : renderFormattedContent(message.content)}
         </div>
 
         {/* Action Steps Suggestions */}
