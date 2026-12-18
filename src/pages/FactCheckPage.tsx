@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { 
   Bot, 
   Search, 
@@ -20,7 +20,10 @@ import {
   AlertTriangle,
   Clock,
   Calendar,
-  Layers
+  Layers,
+  Upload,
+  Trash2,
+  RefreshCw
 } from 'lucide-react';
 import { AiVerificationService } from '../services/aiService';
 import { DatabaseService } from '../services/dbMock';
@@ -28,6 +31,7 @@ import { AiVerificationResult, FactCheckRecord, User } from '../types';
 import { AiStatusBadge } from '../components/AiStatusBadge';
 import { AnimatedNumber } from '../components/AnimatedNumber';
 import { FRONTEND_GEMINI_CONFIG } from '../config/geminiConfig';
+import { processVerificationImage, ProcessedVerificationImage } from '../utils/imageUpload';
 
 interface FactCheckResultViewProps {
   result: AiVerificationResult;
@@ -476,7 +480,11 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate, initialClai
   const [analysisStep, setAnalysisStep] = useState('');
   const [result, setResult] = useState<AiVerificationResult | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [simulatedImageName, setSimulatedImageName] = useState<string | null>(null);
+  const [uploadedImage, setUploadedImage] = useState<ProcessedVerificationImage | null>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [isDraggingImage, setIsDraggingImage] = useState(false);
+  const [imageUploadError, setImageUploadError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Gemini Settings State
   const [selectedModel, setSelectedModel] = useState<string>(() => AiVerificationService.getGeminiModel() || FRONTEND_GEMINI_CONFIG.DEFAULT_MODEL);
@@ -527,17 +535,32 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate, initialClai
   ];
 
   const handleRunCheck = async () => {
-    if (!inputText.trim() && !sourceUrl.trim()) return;
+    if (!inputText.trim() && !sourceUrl.trim() && !uploadedImage) return;
 
     setIsAnalyzing(true);
     setResult(null);
     setErrorMessage(null);
 
     try {
-      const fullText = inputText || `Kiểm tra nội dung tại địa chỉ: ${sourceUrl}`;
-      const res = await AiVerificationService.verifyContent(fullText, sourceUrl, (step) => {
-        setAnalysisStep(step);
-      });
+      const fullText =
+        inputText.trim() ||
+        (uploadedImage
+          ? `Kiểm chứng nội dung và độ chân thực của hình ảnh đính kèm (${uploadedImage.fileName})`
+          : `Kiểm tra nội dung tại địa chỉ: ${sourceUrl}`);
+      const res = await AiVerificationService.verifyContent(
+        fullText,
+        sourceUrl,
+        (step) => {
+          setAnalysisStep(step);
+        },
+        uploadedImage
+          ? {
+              base64: uploadedImage.base64,
+              mimeType: uploadedImage.mimeType,
+              fileName: uploadedImage.fileName
+            }
+          : undefined
+      );
       setResult(res);
 
       // Đảm bảo mức độ tin cậy của thông tin phản ánh đúng bản chất (thông tin sai thì điểm tin cậy phải thấp 4-12/100)
@@ -549,8 +572,8 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate, initialClai
       const record: FactCheckRecord = {
         id: 'fc-' + Date.now(),
         userId: user.id,
-        inputText: fullText,
-        inputCategory: inputMode,
+        inputText: uploadedImage ? `[Ảnh: ${uploadedImage.fileName}] ${inputText.trim() || res.claim || 'Kiểm chứng hình ảnh'}` : fullText,
+        inputCategory: uploadedImage ? 'image' : inputMode,
         result: res,
         createdAt: new Date().toISOString()
       };
@@ -573,9 +596,57 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate, initialClai
     setErrorMessage(null);
   };
 
-  const handleSimulateImageUpload = () => {
-    setSimulatedImageName('screenshot_tinnhan_fb.png');
-    setInputText('Hệ thống OCR trích xuất: "Wat Pho là cây cầu dây văng lớn nhất nối liền hai bờ sông Chao Phraya ở Thái Lan."');
+  const handleImageFileSelect = async (file: File | null | undefined) => {
+    if (!file) return;
+    setImageUploadError(null);
+    setErrorMessage(null);
+    setIsUploadingImage(true);
+    try {
+      const processed = await processVerificationImage(file);
+      setUploadedImage(processed);
+      setInputMode('image');
+      setResult(null);
+    } catch (err: any) {
+      setImageUploadError(err?.message || 'Không thể tải ảnh này lên. Vui lòng thử ảnh khác.');
+    } finally {
+      setIsUploadingImage(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setUploadedImage(null);
+    setImageUploadError(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const handleDropImage = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingImage(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      handleImageFileSelect(file);
+    }
+  };
+
+  const handlePasteInTextarea = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.startsWith('image/')) {
+        const file = items[i].getAsFile();
+        if (file) {
+          e.preventDefault();
+          handleImageFileSelect(file);
+          break;
+        }
+      }
+    }
   };
 
   const handleTestConnection = async () => {
@@ -693,30 +764,134 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate, initialClai
           </div>
         </div>
 
+        {/* Hidden File Input for Image Upload */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          onChange={(e) => handleImageFileSelect(e.target.files?.[0])}
+          className="hidden"
+          aria-label="Tải ảnh từ máy tính để kiểm chứng"
+        />
+
+        {/* Image Upload Dropzone & Preview (Always shown in 'image' mode or when an image is attached) */}
+        {(inputMode === 'image' || uploadedImage) && (
+          <div className="space-y-2.5 animate-in fade-in duration-200">
+            {uploadedImage ? (
+              <div className="p-4 rounded-2xl bg-mint-50/70 dark:bg-slate-950/80 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div className="relative shrink-0 rounded-xl overflow-hidden border-2 border-slate-900 bg-white dark:bg-slate-900 w-full sm:w-44 h-36 flex items-center justify-center">
+                  <img
+                    src={uploadedImage.previewUrl}
+                    alt="Ảnh cần kiểm chứng"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div className="flex-1 min-w-0 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 border border-slate-900 text-emerald-900 dark:text-emerald-300 text-[11px] font-black">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      Đã tải ảnh lên • AI Vision & OCR sẵn sàng
+                    </span>
+                    <span className="text-[11px] font-mono font-bold text-slate-600 dark:text-slate-400">
+                      {uploadedImage.sizeKB} KB
+                    </span>
+                  </div>
+                  <p className="text-xs font-black text-slate-900 dark:text-slate-100 truncate">
+                    {uploadedImage.fileName}
+                  </p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
+                    AI sẽ tự động đọc chữ trong ảnh (OCR), phân tích dấu hiệu cắt ghép/tạo bằng AI và đối chiếu chéo với Google Search. Bạn có thể bấm kiểm tra ngay hoặc ghi thêm câu hỏi bên dưới.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={isUploadingImage || isAnalyzing}
+                      className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-mint-100 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 text-xs font-black border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] transition-all duration-200 cursor-pointer"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      <span>Đổi ảnh khác</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleRemoveImage}
+                      disabled={isAnalyzing}
+                      className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-100 dark:bg-rose-950/50 hover:bg-rose-200 dark:hover:bg-rose-900/60 text-rose-900 dark:text-rose-300 text-xs font-black border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] transition-all duration-200 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Xóa ảnh</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => fileInputRef.current?.click()}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDraggingImage(true);
+                }}
+                onDragLeave={() => setIsDraggingImage(false)}
+                onDrop={handleDropImage}
+                className={`p-6 rounded-2xl border-2 border-dashed transition-all duration-200 ease-in-out cursor-pointer flex flex-col items-center justify-center text-center gap-3 ${
+                  isDraggingImage
+                    ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-600 scale-[1.01] shadow-[4px_4px_0_0_#0f172a]'
+                    : 'bg-mint-50/50 dark:bg-slate-950/60 border-slate-900 dark:border-slate-600 hover:bg-mint-100/70 dark:hover:bg-slate-900 shadow-[2px_2px_0_0_#0f172a]'
+                }`}
+              >
+                <div className="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-indigo-950/70 border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] flex items-center justify-center text-blue-700 dark:text-cyan-400">
+                  {isUploadingImage ? (
+                    <Loader2 className="w-6 h-6 animate-spin" />
+                  ) : (
+                    <Upload className="w-6 h-6" />
+                  )}
+                </div>
+                <div className="space-y-1">
+                  <p className="text-sm font-black text-slate-900 dark:text-white">
+                    {isUploadingImage ? 'Đang xử lý & tối ưu hình ảnh...' : 'Nhấn để chọn ảnh từ máy hoặc kéo thả ảnh vào đây'}
+                  </p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
+                    Hỗ trợ ảnh chụp màn hình bài đăng, tin nhắn, bill chuyển khoản, báo chí (JPG, PNG, WEBP, GIF • tối đa 15MB • hỗ trợ dán Ctrl+V)
+                  </p>
+                </div>
+                <span className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a]">
+                  <ImageIcon className="w-4 h-4" />
+                  Chọn ảnh từ thiết bị
+                </span>
+              </div>
+            )}
+
+            {imageUploadError && (
+              <div className="p-3 rounded-xl bg-rose-100 dark:bg-rose-950/40 border-2 border-slate-900 text-rose-900 dark:text-rose-300 text-xs font-bold flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                <span>{imageUploadError}</span>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Text Input Area */}
         <div className="relative">
           <textarea
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            placeholder="Dán nội dung bài đăng Facebook, tin đồn TikTok, phát ngôn hoặc thông tin bạn muốn kiểm tra vào đây..."
-            rows={4}
+            onPaste={handlePasteInTextarea}
+            placeholder={
+              uploadedImage
+                ? 'Ghi chú hoặc câu hỏi thêm về bức ảnh này (không bắt buộc, VD: "Ảnh này có phải bị cắt ghép không?")...'
+                : 'Dán nội dung bài đăng Facebook, tin đồn TikTok, phát ngôn cần kiểm tra — hoặc nhấn Ctrl+V để dán trực tiếp ảnh chụp màn hình...'
+            }
+            rows={uploadedImage ? 2 : 4}
             className="w-full px-4 py-3 rounded-2xl bg-mint-50/50 dark:bg-slate-950/80 border-2 border-slate-900 focus:border-blue-600 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none transition-all resize-none font-sans font-medium shadow-[2px_2px_0_0_#0f172a]"
           />
-
-          {inputMode === 'image' && (
-            <div className="mt-2 p-3 rounded-xl bg-white dark:bg-slate-900 border-2 border-dashed border-slate-900 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs text-slate-800 dark:text-slate-300 font-bold">
-                <ImageIcon className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
-                <span>{simulatedImageName || 'Tải lên ảnh chụp màn hình tin nhắn hoặc bài đăng'}</span>
-              </div>
-              <button
-                onClick={handleSimulateImageUpload}
-                className="px-3 py-1 rounded-xl bg-blue-100 hover:bg-blue-200 text-blue-900 text-xs font-bold border border-slate-900 shadow-[1px_1px_0_0_#0f172a]"
-              >
-                Chọn ảnh mô phỏng
-              </button>
-            </div>
-          )}
         </div>
 
         {/* Source URL Optional Input */}
@@ -768,27 +943,40 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate, initialClai
 
         {/* Submit Button & Model Status indicator */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-          <div className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1.5 font-bold">
-            <span className="text-blue-700 dark:text-cyan-400 font-black flex items-center gap-1">
-              <Globe className="w-3.5 h-3.5" /> Google Search Grounding trực tiếp • Đối chiếu nguồn độc lập
-            </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {!uploadedImage && inputMode !== 'image' && (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploadingImage || isAnalyzing}
+                className="min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-mint-50 hover:bg-mint-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 text-xs font-black border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] transition-all duration-200 cursor-pointer"
+              >
+                <Upload className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
+                <span>Tải ảnh từ máy</span>
+              </button>
+            )}
+            <div className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1.5 font-bold">
+              <span className="text-blue-700 dark:text-cyan-400 font-black flex items-center gap-1">
+                <Globe className="w-3.5 h-3.5" /> Google Search Grounding trực tiếp • {uploadedImage ? 'AI Vision + OCR' : 'Đối chiếu nguồn độc lập'}
+              </span>
+            </div>
           </div>
 
           <button
             type="button"
             onClick={handleRunCheck}
-            disabled={(!inputText.trim() && !sourceUrl.trim()) || isAnalyzing}
+            disabled={(!inputText.trim() && !sourceUrl.trim() && !uploadedImage) || isAnalyzing || isUploadingImage}
             className="min-h-[44px] flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-black text-xs md:text-sm border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] motion-btn btn-shine cursor-pointer"
           >
             {isAnalyzing ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Đang quét Google Search...</span>
+                <span>{uploadedImage ? 'Đang phân tích ảnh & đối chiếu...' : 'Đang quét Google Search...'}</span>
               </>
             ) : (
               <>
                 <Search className="w-4 h-4" />
-                <span>🔍 Kiểm tra bằng AI</span>
+                <span>{uploadedImage ? '🖼️ Kiểm chứng ảnh bằng AI' : '🔍 Kiểm tra bằng AI'}</span>
               </>
             )}
           </button>

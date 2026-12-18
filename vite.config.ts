@@ -184,14 +184,16 @@ function trustnetApiPlugin(): Plugin {
             }
           const claim = (parsed.claim || parsed.text || '').trim();
           const url = (parsed.url || parsed.sourceUrl || '').trim();
+          const imageBase64 = typeof parsed.imageBase64 === 'string' ? parsed.imageBase64.trim() : '';
+          const imageMimeType = typeof parsed.imageMimeType === 'string' ? parsed.imageMimeType.trim() : 'image/jpeg';
           const model = parsed.model;
 
-          if (!claim && !url) {
+          if (!claim && !url && !imageBase64) {
             res.statusCode = 400;
             res.setHeader('Content-Type', 'application/json');
             res.end(JSON.stringify({
               success: false,
-              error: 'Vui lòng cung cấp nội dung phát ngôn (claim) hoặc đường dẫn bài viết (url) cần kiểm chứng.'
+              error: 'Vui lòng cung cấp nội dung phát ngôn (claim), đường dẫn bài viết (url) hoặc hình ảnh cần kiểm chứng.'
             }));
             return;
           }
@@ -214,6 +216,8 @@ function trustnetApiPlugin(): Plugin {
             text: claim || undefined,
             url: url || undefined,
             sourceUrl: url || undefined,
+            imageBase64: imageBase64 || undefined,
+            imageMimeType: imageBase64 ? imageMimeType : undefined,
             requestedModel: model || undefined
           });
 

@@ -136,17 +136,26 @@ export class AiVerificationService {
   public static async verifyContent(
     text: string,
     sourceUrl?: string,
-    onProgress?: (step: string) => void
+    onProgress?: (step: string) => void,
+    imageData?: { base64: string; mimeType: string; fileName?: string }
   ): Promise<AiVerificationResult> {
     const model = this.getGeminiModel();
 
     if (onProgress) {
-      onProgress('🔍 Đang trích xuất luận điểm (Claim Extraction) & phân tích bối cảnh...');
+      onProgress(
+        imageData
+          ? '🖼️ Đang đọc nội dung ảnh (OCR) & phân tích dấu hiệu chỉnh sửa/AI...'
+          : '🔍 Đang trích xuất luận điểm (Claim Extraction) & phân tích bối cảnh...'
+      );
     }
     await new Promise(r => setTimeout(r, 350));
 
     if (onProgress) {
-      onProgress('🌐 Đang kích hoạt Google Search Grounding để truy xuất nguồn trên mạng Internet...');
+      onProgress(
+        imageData
+          ? '🌐 Đang kích hoạt Google Search Grounding để đối chiếu thông tin trong ảnh...'
+          : '🌐 Đang kích hoạt Google Search Grounding để truy xuất nguồn trên mạng Internet...'
+      );
     }
     await new Promise(r => setTimeout(r, 400));
 
@@ -159,6 +168,8 @@ export class AiVerificationService {
         body: JSON.stringify({
           claim: text,
           url: sourceUrl?.trim() || undefined,
+          imageBase64: imageData?.base64 || undefined,
+          imageMimeType: imageData?.mimeType || undefined,
           model
         })
       });

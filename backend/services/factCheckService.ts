@@ -31,6 +31,8 @@ export interface VerifyOptions {
   url?: string;
   userApiKey?: string;
   requestedModel?: string;
+  imageBase64?: string;
+  imageMimeType?: string;
 }
 
 export class FactCheckService {
@@ -399,9 +401,25 @@ ${urlContextData.text}
 `
     ) : 'Người dùng không cung cấp đường dẫn URL.';
 
+    const rawImageBase64 = typeof options.imageBase64 === 'string' ? options.imageBase64.trim() : '';
+    const cleanImageBase64 = rawImageBase64.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '');
+    const imageMimeType = (options.imageMimeType && options.imageMimeType.startsWith('image/')) ? options.imageMimeType : 'image/jpeg';
+    const hasImage = cleanImageBase64.length > 0;
+
+    const imageSectionPrompt = hasImage ? `
+=== HÌNH ẢNH NGƯỜI DÙNG TẢI LÊN ĐỂ KIỂM CHỨNG ===
+Người dùng đã đính kèm 1 hình ảnh trực tiếp trong yêu cầu này.
+NHIỆM VỤ BẮT BUỘC VỚI HÌNH ẢNH:
+1. Đọc toàn bộ chữ trong ảnh (OCR) — tiêu đề báo, bài đăng mạng xã hội, tin nhắn, văn bản, hóa đơn chuyển khoản, số liệu, ngày tháng, tên người/tổ chức.
+2. Phân tích dấu hiệu thị giác (Visual Forensics): kiểm tra dấu hiệu ảnh tạo bởi AI (lỗi chữ, bàn tay/khuôn mặt bất thường, ánh sáng phi tự nhiên), ảnh bị cắt ghép/chỉnh sửa font chữ (đặc biệt bill chuyển khoản hoặc ảnh chụp bài báo/tin nhắn giả), hoặc ảnh cũ bị gán ngữ cảnh sai.
+3. Dùng Google Search Grounding để đối chiếu chéo thông tin trong ảnh với các nguồn uy tín.
+4. Trình bày rõ cả kết quả đối chiếu nội dung lẫn đánh giá độ chân thực của hình ảnh.
+` : '';
+
     const systemPrompt = `
 Bạn là Hệ thống Fact-Checking Độc lập Chuyên sâu của Nền tảng TrustNet.
-Nhiệm vụ của bạn là kiểm tra tính xác thực của thông tin được cung cấp bằng cách THỰC SỰ SỬ DỤNG GOOGLE SEARCH GROUNDING để truy xuất nguồn, đối chiếu bằng chứng và phân loại kết luận.
+Nhiệm vụ của bạn là kiểm tra tính xác thực của thông tin${hasImage ? ' và hình ảnh đính kèm' : ''} được cung cấp bằng cách THỰC SỰ SỬ DỤNG GOOGLE SEARCH GROUNDING để truy xuất nguồn, đối chiếu bằng chứng và phân loại kết luận.
+${imageSectionPrompt}
 
 MỐC THỜI GIAN HỆ THỐNG THỰC TẾ (VIỆT NAM):
 - Thời điểm hiện tại: ${currentDateFull} (${timestampStr} GMT+7)
@@ -535,12 +553,19 @@ BẮT BUỘC TRẢ VỀ DUY NHẤT 1 ĐỐI TƯỢNG JSON HỢP LỆ VỚI CẤU
       );
     }
 
+    const requestContents: any = hasImage
+      ? [
+          { text: systemPrompt },
+          { inlineData: { mimeType: imageMimeType, data: cleanImageBase64 } }
+        ]
+      : systemPrompt;
+
     for (const modelName of uniqueModels) {
       try {
-        console.log(`[FACT-CHECK TRACE] Calling Gemini API with model: ${modelName} (with Search Grounding)`);
+        console.log(`[FACT-CHECK TRACE] Calling Gemini API with model: ${modelName} (with Search Grounding, image: ${hasImage})`);
         const response = await ai.models.generateContent({
           model: modelName,
-          contents: systemPrompt,
+          contents: requestContents,
           config: {
             tools: [
               {
@@ -580,7 +605,7 @@ BẮT BUỘC TRẢ VỀ DUY NHẤT 1 ĐỐI TƯỢNG JSON HỢP LỆ VỚI CẤU
           try {
             const fallbackResponse = await ai.models.generateContent({
               model: modelName,
-              contents: systemPrompt,
+              contents: requestContents,
               config: {
                 temperature: 0.1
               }

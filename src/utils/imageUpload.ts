@@ -85,3 +85,109 @@ export const processDeviceImage = (
     reader.readAsDataURL(file);
   });
 };
+
+export interface ProcessedVerificationImage {
+  base64: string;
+  mimeType: string;
+  previewUrl: string;
+  fileName: string;
+  sizeKB: number;
+}
+
+/**
+ * Xử lý & nén ảnh tải lên từ máy để gửi AI kiểm chứng (giữ nguyên tỉ lệ gốc, không cắt vuông)
+ * Đảm bảo chữ trong ảnh chụp màn hình rõ nét cho OCR và dung lượng tối ưu cho Serverless API.
+ */
+export const processVerificationImage = (
+  file: File,
+  maxDimension: number = 1400,
+  quality: number = 0.85
+): Promise<ProcessedVerificationImage> => {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) {
+      reject(new Error('Tệp đã chọn không phải hình ảnh hợp lệ (hỗ trợ JPG, PNG, WEBP, GIF).'));
+      return;
+    }
+
+    if (file.size > 15 * 1024 * 1024) {
+      reject(new Error('Kích thước ảnh quá lớn (vui lòng chọn ảnh dưới 15MB).'));
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = (event) => {
+      const dataUrl = event.target?.result as string;
+      if (!dataUrl) {
+        reject(new Error('Không thể đọc dữ liệu ảnh từ thiết bị.'));
+        return;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+
+        if (width > maxDimension || height > maxDimension) {
+          const ratio = Math.min(maxDimension / width, maxDimension / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          const fallbackBase64 = dataUrl.split(',')[1] || '';
+          resolve({
+            base64: fallbackBase64,
+            mimeType: file.type || 'image/jpeg',
+            previewUrl: dataUrl,
+            fileName: file.name,
+            sizeKB: Math.max(1, Math.round((fallbackBase64.length * 3) / 4 / 1024))
+          });
+          return;
+        }
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const outputMime = file.type === 'image/png' ? 'image/jpeg' : (file.type === 'image/webp' ? 'image/webp' : 'image/jpeg');
+        let compressedDataUrl = dataUrl;
+        try {
+          compressedDataUrl = canvas.toDataURL(outputMime, quality);
+        } catch {
+          compressedDataUrl = dataUrl;
+        }
+
+        const commaIdx = compressedDataUrl.indexOf(',');
+        const base64 = commaIdx !== -1 ? compressedDataUrl.slice(commaIdx + 1) : compressedDataUrl;
+        const mimeMatch = compressedDataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/);
+        const resolvedMime = mimeMatch ? mimeMatch[1] : outputMime;
+        const sizeKB = Math.max(1, Math.round((base64.length * 3) / 4 / 1024));
+
+        resolve({
+          base64,
+          mimeType: resolvedMime,
+          previewUrl: compressedDataUrl,
+          fileName: file.name || 'uploaded-image.jpg',
+          sizeKB
+        });
+      };
+
+      img.onerror = () => {
+        reject(new Error('Không thể giải mã hình ảnh này. Vui lòng thử ảnh khác (JPG/PNG/WEBP).'));
+      };
+
+      img.src = dataUrl;
+    };
+
+    reader.onerror = () => {
+      reject(new Error('Đã xảy ra lỗi khi đọc tệp ảnh từ thiết bị của bạn.'));
+    };
+
+    reader.readAsDataURL(file);
+  });
+};

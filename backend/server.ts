@@ -120,13 +120,15 @@ app.post(['/api/v1/posts/verify-and-create', '/v1/posts/verify-and-create'], ver
 app.post(['/api/v1/fact-check', '/v1/fact-check', '/fact-check'], async (req: Request, res: Response) => {
   const claim = (req.body?.claim || req.body?.text || '').trim();
   const url = (req.body?.url || req.body?.sourceUrl || '').trim();
+  const imageBase64 = typeof req.body?.imageBase64 === 'string' ? req.body.imageBase64.trim() : '';
+  const imageMimeType = typeof req.body?.imageMimeType === 'string' ? req.body.imageMimeType.trim() : 'image/jpeg';
   const model = req.body?.model;
   const userApiKey = req.headers['x-gemini-api-key'] as string | undefined;
 
-  if (!claim && !url) {
+  if (!claim && !url && !imageBase64) {
     return res.status(400).json({ 
       success: false, 
-      error: 'Vui lòng cung cấp nội dung phát ngôn (claim) hoặc đường dẫn bài viết (url) cần kiểm chứng.' 
+      error: 'Vui lòng cung cấp nội dung phát ngôn (claim), đường dẫn bài viết (url) hoặc hình ảnh cần kiểm chứng.' 
     });
   }
 
@@ -162,6 +164,8 @@ app.post(['/api/v1/fact-check', '/v1/fact-check', '/fact-check'], async (req: Re
       text: claim || undefined,
       url: url || undefined,
       sourceUrl: url || undefined,
+      imageBase64: imageBase64 || undefined,
+      imageMimeType: imageBase64 ? imageMimeType : undefined,
       userApiKey: userApiKey || undefined,
       requestedModel: model || undefined
     });
