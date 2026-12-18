@@ -6,7 +6,7 @@ import { Lesson } from '../types';
 export const ACADEMY_SEMESTER_START = '2026-08-17T00:00:00.000Z';
 
 /**
- * 15 Chuyên đề An toàn số & Kỹ năng phản biện dành cho học sinh, thanh thiếu niên và công dân số
+ * 23 Chuyên đề An toàn số & Kỹ năng phản biện dành cho học sinh, thanh thiếu niên và công dân số
  */
 export const MASTER_LESSONS_CATALOG: Lesson[] = [
   {
@@ -553,6 +553,299 @@ export const MASTER_LESSONS_CATALOG: Lesson[] = [
       explanation: 'Tuyệt đỉnh! Bảo vệ người thân không bị mất tiền là ưu tiên số 1, sau đó tiến hành khôi phục tài khoản qua kênh chính thống của nền tảng dựa trên hòm thư email bảo mật.'
     },
     isCompleted: false
+  },
+  {
+    id: 'lesson-16',
+    weekNumber: 16,
+    releaseDate: '2026-11-30',
+    title: 'Nhận Diện Giọng Nói Giả AI (Voice Cloning) & Cuộc Gọi Lừa Đảo Người Thân',
+    topic: 'An toàn Trí tuệ Nhân tạo',
+    icon: '🎙️',
+    description: 'Chỉ cần 3 giây ghi âm, AI có thể nhái giọng bố mẹ hoặc bạn thân để gọi điện vay tiền khẩn cấp. Học ngay quy tắc "Mật khẩu gia đình".',
+    readTime: '4 phút',
+    difficulty: 'Trung bình',
+    points: 160,
+    content: [
+      {
+        heading: '1. Công nghệ nhân bản giọng nói (Voice Cloning) hoạt động thế nào?',
+        body: 'Kẻ xấu thu thập vài giây giọng nói từ video TikTok, story Facebook hoặc cuộc gọi nháy máy của người thân bạn, sau đó dùng AI tổng hợp giọng nói giống hệt để dựng kịch bản khẩn cấp như "bị tai nạn", "mất ví" hoặc "cần chuyển khoản gấp".',
+        warning: 'Không bao giờ chuyển tiền ngay chỉ vì nghe thấy giọng nói quen thuộc qua điện thoại, đặc biệt khi đối phương thúc giục chuyển vào số tài khoản lạ.'
+      },
+      {
+        heading: '2. Dấu hiệu nhận biết cuộc gọi giả giọng AI',
+        body: 'Giọng nói AI thường có nhịp ngắt nghỉ hơi cứng, ít cảm xúc tự nhiên khi bị ngắt lời đột ngột, âm thanh nền nhiễu bất thường và thường tránh trả lời các câu hỏi riêng tư cụ thể.',
+        tip: 'Mẹo: Đặt ngay một câu hỏi ngoài kịch bản mà chỉ người thân mới biết (ví dụ: "Hôm qua nhà mình ăn món gì?", "Tên con mèo nhà mình là gì?").'
+      },
+      {
+        heading: '3. Thiết lập "Mật khẩu an toàn gia đình" (Family Safe Word)',
+        body: 'Hãy thống nhất với bố mẹ và người thân một từ khóa bí mật không ai khác biết. Trong mọi tình huống khẩn cấp qua điện thoại, nếu không đọc đúng từ khóa này thì lập tức cúp máy và gọi lại bằng số điện thoại đã lưu trong danh bạ.',
+        example: 'Ví dụ: Từ khóa gia đình là "Bánh mì trứng ốp la". Khi nghe cuộc gọi đáng ngờ, hãy hỏi mã xác nhận trước khi làm bất kỳ điều gì.'
+      }
+    ],
+    quiz: {
+      question: 'Bạn nhận được cuộc gọi từ số lạ, đầu dây bên kia vang lên giọng y hệt mẹ bạn đang hoảng loạn bảo chuyển gấp 3 triệu vào tài khoản một người quen. Bạn nên làm gì?',
+      options: [
+        'A. Chuyển tiền ngay lập tức vì giọng nói quá giống mẹ và tình huống đang gấp',
+        'B. Hỏi câu hỏi bí mật/mật khẩu gia đình, sau đó cúp máy và gọi trực tiếp lại vào số điện thoại chính chủ của mẹ hoặc người nhà để kiểm chứng',
+        'C. Gửi ảnh thẻ ngân hàng và mã OTP cho đầu dây bên kia tự rút',
+        'D. Chia sẻ số điện thoại lạ lên mạng xã hội rồi mới gọi cho mẹ'
+      ],
+      answerIndex: 1,
+      explanation: 'Chính xác! Xác minh lại qua kênh chính chủ và dùng mật khẩu gia đình là lớp khiên mạnh nhất trước chiêu trò giả giọng AI.'
+    },
+    isCompleted: false
+  },
+  {
+    id: 'lesson-17',
+    weekNumber: 17,
+    releaseDate: '2026-12-07',
+    title: 'Bẫy QR Code Giả Mạo (Quishing) & An Toàn Thanh Toán Không Tiền Mặt',
+    topic: 'An toàn tài chính số',
+    icon: '📲',
+    description: 'Cách phát hiện mã QR bị dán đè tại quán ăn, bãi xe và bảo vệ ví điện tử trước các đường link lừa đảo ẩn sau mã vuông.',
+    readTime: '4 phút',
+    difficulty: 'Trung bình',
+    points: 160,
+    content: [
+      {
+        heading: '1. Quishing là gì và vì sao ngày càng nguy hiểm?',
+        body: 'Quishing (QR Phishing) là thủ đoạn giấu đường link độc hại hoặc tài khoản ngân hàng giả mạo đằng sau mã QR. Kẻ xấu có thể dán đè mã QR của chúng lên bảng thanh toán ở quán nước, bãi giữ xe hoặc gửi mã QR "nhận quà miễn phí" qua tin nhắn.',
+        warning: 'Đừng quét bừa bãi mọi mã QR dán nơi công cộng hay gửi từ người lạ với lời mời "quét để nhận thưởng 500K".'
+      },
+      {
+        heading: '2. Quy tắc 3 giây trước khi xác nhận thanh toán QR',
+        body: 'Sau khi quét mã QR chuyển khoản, luôn đọc kỹ tên chủ tài khoản, ngân hàng thụ hưởng và số tiền hiển thị trên màn hình. Nếu mã QR mở ra một trang web yêu cầu nhập mật khẩu ngân hàng hoặc mã OTP, hãy đóng ngay lập tức.',
+        tip: 'Mẹo: Quan sát mép giấy xem mã QR tại cửa hàng có dấu hiệu bị dán đè lên mã gốc hay không và đọc to tên chủ tài khoản để nhân viên xác nhận.'
+      }
+    ],
+    quiz: {
+      question: 'Khi quét một mã QR khuyến mãi ở nơi công cộng, điện thoại mở ra trang web yêu cầu đăng nhập tài khoản ngân hàng và nhập mã OTP để "nhận voucher 200K". Hành động đúng là gì?',
+      options: [
+        'A. Nhập thử xem có nhận được voucher thật không',
+        'B. Đóng ngay trang web vì đây là bẫy Quishing đánh cắp tài khoản ngân hàng',
+        'C. Gửi mã QR đó cho bạn bè cùng quét để kiểm tra',
+        'D. Nhập mật khẩu nhưng không nhập mã OTP'
+      ],
+      answerIndex: 1,
+      explanation: 'Chuẩn xác! Không có chương trình khuyến mãi hợp pháp nào yêu cầu đăng nhập ngân hàng và nhập OTP qua một đường link mở từ mã QR.'
+    },
+    isCompleted: false
+  },
+  {
+    id: 'lesson-18',
+    weekNumber: 18,
+    releaseDate: '2026-12-14',
+    title: 'Bóc Trần Bẫy Việc Làm Online, CTV Ảo & "Nhiệm Vụ Chốt Đơn"',
+    topic: 'Phòng chống lừa đảo',
+    icon: '💼',
+    description: 'Nhận diện kịch bản "việc nhẹ lương cao", chiêu mồi nhử trả hoa hồng nhỏ rồi ép nạp tiền lớn nhắm vào học sinh, sinh viên.',
+    readTime: '5 phút',
+    difficulty: 'Trung bình',
+    points: 170,
+    content: [
+      {
+        heading: '1. Kịch bản quen thuộc của bẫy Cộng tác viên (CTV) ảo',
+        body: 'Kẻ lừa đảo mời gọi làm CTV đánh giá sản phẩm, nghe nhạc kiếm tiền, chốt đơn sàn thương mại điện tử với thu nhập 300.000đ - 1.000.000đ/ngày. Ở 1–2 nhiệm vụ đầu, chúng trả tiền thật rất nhanh để tạo lòng tin tuyệt đối.',
+        example: 'Sau khi nạn nhân tin tưởng, chúng nâng giá trị "đơn hàng nhiệm vụ" lên vài triệu đồng và báo "lỗi hệ thống, cần nạp thêm để rút tiền gốc".'
+      },
+      {
+        heading: '2. Nguyên tắc vàng khi tìm việc làm thêm cho học sinh - sinh viên',
+        body: 'Công việc hợp pháp không bao giờ yêu cầu người lao động tự ứng tiền túi hay chuyển khoản "làm nhiệm vụ" để nhận lương. Luôn kiểm tra mã số thuế, địa chỉ văn phòng và hợp đồng minh bạch.',
+        warning: 'Nếu đã lỡ nạp tiền và bị yêu cầu đóng thêm "phí mở băng tài khoản" hay "phí thuế" để rút tiền: Dừng lại ngay! Càng nạp thêm chỉ càng mất trắng.'
+      }
+    ],
+    quiz: {
+      question: 'Một nhóm Telegram mời bạn làm CTV tăng tương tác sản phẩm, 2 nhiệm vụ đầu bạn nhận được 50.000đ thật, đến nhiệm vụ thứ 3 họ yêu cầu chuyển 2 triệu để nhận hoa hồng 20%. Bạn nên làm gì?',
+      options: [
+        'A. Chuyển ngay vì 2 lần trước họ đã trả tiền uy tín',
+        'B. Dừng ngay lập tức, rời nhóm và chặn liên hệ vì đây là kịch bản mồi nhử kinh điển của lừa đảo CTV ảo',
+        'C. Rủ thêm bạn bè góp tiền chung để chia hoa hồng',
+        'D. Chuyển 1 triệu trước để thử độ uy tín'
+      ],
+      answerIndex: 1,
+      explanation: 'Quá tỉnh táo! Việc trả tiền thật ở các nhiệm vụ nhỏ đầu tiên chính là "mồi câu" để khiến bạn mất cảnh giác ở những khoản tiền lớn phía sau.'
+    },
+    isCompleted: false
+  },
+  {
+    id: 'lesson-19',
+    weekNumber: 19,
+    releaseDate: '2026-12-21',
+    title: 'Thoát Khỏi Buồng Vang Thông Tin & Thuật Toán Thao Túng Cảm Xúc',
+    topic: 'Tư duy phản biện số',
+    icon: '🌀',
+    description: 'Hiểu cách thuật toán mạng xã hội khuếch đại nội dung gây phẫn nộ (Rage Bait) và cách rèn luyện thói quen tiếp nhận thông tin đa chiều.',
+    readTime: '5 phút',
+    difficulty: 'Nâng cao',
+    points: 180,
+    content: [
+      {
+        heading: '1. Buồng vang thông tin (Echo Chamber) là gì?',
+        body: 'Thuật toán đề xuất của TikTok, Facebook hay YouTube được tối ưu để giữ bạn ở lại ứng dụng lâu nhất. Khi bạn dừng lại xem hoặc bình luận tranh cãi về một chủ đề, hệ thống sẽ liên tục đẩy thêm hàng chục nội dung có cùng quan điểm cực đoan, khiến bạn tưởng rằng "ai cũng nghĩ như vậy".',
+        tip: 'Mẹo: Nhận ra cảm xúc giận dữ hoặc lo âu đột ngột khi lướt mạng là dấu hiệu cho thấy bạn có thể đang gặp nội dung câu tương tác (Rage Bait).'
+      },
+      {
+        heading: '2. Cách "giải độc" thuật toán và mở rộng góc nhìn',
+        body: 'Chủ động theo dõi các nguồn báo chí chính thống, kênh khoa học uy tín và các góc nhìn ôn hòa. Nhấn "Không quan tâm" (Not Interested) với các video giật gân, cắt ghép thiếu ngữ cảnh và tránh bình luận chửi bới vì mỗi bình luận đều nuôi dưỡng thuật toán.',
+        example: 'Trước một drama mạng xã hội đang nóng, hãy chờ 24–48 giờ để nghe thông tin từ nhiều phía thay vì vội vàng phán xét theo đám đông.'
+      }
+    ],
+    quiz: {
+      question: 'Vì sao việc để lại bình luận phẫn nộ dưới một video xuyên tạc/gây tranh cãi lại vô tình giúp video đó lan truyền mạnh hơn?',
+      options: [
+        'A. Vì bình luận giúp cảnh sát mạng tự động xóa video ngay lập tức',
+        'B. Vì thuật toán mạng xã hội coi bình luận và thời gian dừng lại là tín hiệu tương tác cao, từ đó tiếp tục đề xuất video đó tới nhiều người hơn',
+        'C. Vì người đăng video sẽ tự thấy xấu hổ và gỡ bài',
+        'D. Không có ảnh hưởng gì đến lượt hiển thị'
+      ],
+      answerIndex: 1,
+      explanation: 'Xuất sắc! Thuật toán không phân biệt bình luận khen hay chê — tương tác cao đồng nghĩa với việc nội dung tiếp tục được đẩy lên xu hướng. Hãy bấm Báo cáo (Report) thay vì tranh cãi.'
+    },
+    isCompleted: false
+  },
+  {
+    id: 'lesson-20',
+    weekNumber: 20,
+    releaseDate: '2026-12-28',
+    title: 'Bảo Vệ Quyền Riêng Tư Hình Ảnh & Phòng Chống Deepfake Tống Tiền',
+    topic: 'Quyền riêng tư & Danh dự',
+    icon: '🛡️',
+    description: 'Cách kiểm soát quyền riêng tư ảnh cá nhân, xóa siêu dữ liệu vị trí và quy trình ứng phó bình tĩnh khi bị cắt ghép hình ảnh nhạy cảm.',
+    readTime: '5 phút',
+    difficulty: 'Nâng cao',
+    points: 190,
+    content: [
+      {
+        heading: '1. Kiểm soát tài nguyên hình ảnh cá nhân trên mạng xã hội',
+        body: 'Kẻ xấu có thể tải ảnh chân dung công khai của bạn để tạo tài khoản giả mạo hoặc dùng công cụ AI ghép vào nội dung nhạy cảm nhằm tống tiền (Sextortion). Hãy giới hạn quyền xem album ảnh cá nhân ở chế độ "Bạn bè" và tắt tính năng cho phép người lạ tải xuống video/ảnh nếu nền tảng hỗ trợ.',
+        tip: 'Mẹo: Tránh đăng ảnh có thẻ học sinh, bảng tên trường, biển số xe hoặc vị trí nhà riêng theo thời gian thực (real-time check-in).'
+      },
+      {
+        heading: '2. Phải làm gì nếu bị đe dọa bằng ảnh cắt ghép hoặc ảnh riêng tư?',
+        body: 'Tuyệt đối KHÔNG chuyển tiền theo yêu cầu vì kẻ tống tiền sẽ tiếp tục đòi thêm nhiều lần nữa. Hãy giữ bình tĩnh, chụp màn hình toàn bộ tin nhắn, số tài khoản, đường link làm bằng chứng và báo ngay cho bố mẹ, thầy cô hoặc cơ quan Công an, tổng đài 111.',
+        warning: 'Bạn là nạn nhân, không phải người có lỗi. Đừng im lặng chịu đựng một mình hay làm theo yêu cầu của kẻ đe dọa.'
+      }
+    ],
+    quiz: {
+      question: 'Nếu một tài khoản lạ gửi ảnh cắt ghép khuôn mặt bạn vào nội dung nhạy cảm và đe dọa sẽ phát tán cho bạn bè trừ khi bạn chuyển 5 triệu đồng, bạn nên xử lý thế nào?',
+      options: [
+        'A. Vay mượn bạn bè chuyển ngay 5 triệu để mọi chuyện êm xuôi',
+        'B. Tuyệt đối không chuyển tiền, lưu giữ toàn bộ bằng chứng (ảnh chụp tin nhắn, link tài khoản), chặn liên hệ và báo ngay cho gia đình/cơ quan chức năng',
+        'C. Gửi thêm ảnh thật của mình để chứng minh ảnh kia là giả',
+        'D. Xóa hết tin nhắn và âm thầm chịu đựng một mình'
+      ],
+      answerIndex: 1,
+      explanation: 'Hoàn toàn chính xác! Chuyển tiền không bao giờ khiến kẻ xấu xóa ảnh. Lưu bằng chứng và nhờ sự hỗ trợ từ người lớn, cơ quan chức năng là cách bảo vệ bản thân an toàn nhất.'
+    },
+    isCompleted: false
+  },
+  {
+    id: 'lesson-21',
+    weekNumber: 21,
+    releaseDate: '2027-01-04',
+    title: 'An Toàn Khi Dùng AI Học Tập: Tránh Ảo Giác AI & Rò Rỉ Dữ Liệu',
+    topic: 'An toàn Trí tuệ Nhân tạo',
+    icon: '🤖',
+    description: 'Cách khai thác ChatGPT, Gemini hiệu quả cho việc học mà không bị đánh lừa bởi thông tin bịa đặt (Hallucination) hay làm lộ dữ liệu cá nhân.',
+    readTime: '4 phút',
+    difficulty: 'Trung bình',
+    points: 170,
+    content: [
+      {
+        heading: '1. Cẩn trọng với "Ảo giác AI" (AI Hallucination)',
+        body: 'Các mô hình AI ngôn ngữ có thể viết câu trả lời rất mượt mà nhưng lại tự bịa ra số liệu lịch sử, trích dẫn sách không tồn tại hoặc đường dẫn báo chí giả. Nếu chép nguyên văn vào bài thuyết trình hay bài nghiên cứu, bạn sẽ lan truyền thông tin sai lệch.',
+        tip: 'Mẹo: Luôn kiểm chứng lại các mốc thời gian, số liệu thống kê và trích dẫn mà AI đưa ra bằng sách giáo khoa hoặc nguồn tài liệu chính thống.'
+      },
+      {
+        heading: '2. Những dữ liệu tuyệt đối không nhập vào Chatbot AI',
+        body: 'Không tải lên ảnh CCCD, bảng điểm có thông tin cá nhân đầy đủ, số điện thoại, địa chỉ nhà, mật khẩu hay thông tin bí mật của gia đình lên các công cụ AI công cộng vì dữ liệu có thể được lưu trữ hoặc dùng để huấn luyện mô hình.',
+        example: 'Hãy dùng AI như một người gia sư gợi ý dàn ý, giải thích khái niệm khó — thay vì giao toàn bộ dữ liệu cá nhân hay nhờ AI làm hộ 100%.'
+      }
+    ],
+    quiz: {
+      question: 'Khi nhờ AI hỗ trợ tìm dẫn chứng cho bài thuyết trình Lịch sử, thói quen nào thể hiện tư duy công dân số thông minh?',
+      options: [
+        'A. Sao chép toàn bộ câu trả lời của AI vì máy tính không bao giờ sai',
+        'B. Đối chiếu lại các mốc sự kiện, tên nhân vật và số liệu mà AI cung cấp với sách giáo khoa hoặc nguồn học thuật uy tín trước khi sử dụng',
+        'C. Tải ảnh thẻ học sinh và CCCD lên để AI viết bài cá nhân hóa hơn',
+        'D. Không bao giờ sử dụng bất kỳ công cụ AI nào trong học tập'
+      ],
+      answerIndex: 1,
+      explanation: 'Tuyệt vời! AI là trợ lý đắc lực nhưng con người vẫn phải là người kiểm chứng cuối cùng để tránh hiện tượng "Ảo giác AI".'
+    },
+    isCompleted: false
+  },
+  {
+    id: 'lesson-22',
+    weekNumber: 22,
+    releaseDate: '2027-01-11',
+    title: 'An Toàn Wi-Fi Công Cộng & Phòng Tránh Bẫy Cáp Sạc Lạ (Juice Jacking)',
+    topic: 'Bảo mật thiết bị',
+    icon: '📡',
+    description: 'Nhận diện điểm phát Wi-Fi giả mạo tại quán cà phê, sân bay và rủi ro bị đánh cắp dữ liệu khi cắm điện thoại vào cổng sạc USB công cộng.',
+    readTime: '4 phút',
+    difficulty: 'Nâng cao',
+    points: 180,
+    content: [
+      {
+        heading: '1. Nguy cơ "Evil Twin" từ Wi-Fi công cộng miễn phí',
+        body: 'Kẻ tấn công có thể lập một trạm phát Wi-Fi giả có tên giống hệt tên quán cà phê (ví dụ "Free_Coffee_WiFi_5G") không đặt mật khẩu. Khi bạn kết nối, toàn bộ lưu lượng truy cập không mã hóa có thể bị nghe lén.',
+        tip: 'Mẹo: Khi dùng Wi-Fi công cộng, hạn chế đăng nhập ngân hàng hoặc ví điện tử; ưu tiên dùng 4G/5G cá nhân cho các giao dịch quan trọng.'
+      },
+      {
+        heading: '2. Bẫy cổng sạc USB công cộng (Juice Jacking)',
+        body: 'Cổng USB vừa truyền điện vừa truyền dữ liệu. Một số cổng sạc công cộng bị can thiệp phần cứng có thể âm thầm cài mã độc hoặc sao chép dữ liệu khi bạn cắm cáp vào.',
+        warning: 'Luôn mang theo củ sạc riêng cắm vào ổ điện 220V hoặc pin sạc dự phòng. Nếu điện thoại hiện thông báo "Tin cậy máy tính này?" khi đang sạc, hãy bấm "Không tin cậy" ngay!'
+      }
+    ],
+    quiz: {
+      question: 'Khi cắm điện thoại vào một cổng sạc USB miễn phí ở nhà ga, màn hình bất ngờ hiện thông báo "Cho phép thiết bị này truy cập ảnh và video?" hoặc "Tin cậy máy tính này?". Bạn cần làm gì?',
+      options: [
+        'A. Bấm "Cho phép" để điện thoại sạc nhanh hơn',
+        'B. Bấm "Từ chối / Không tin cậy" và rút cáp ra ngay lập tức vì cổng sạc đó có dấu hiệu đánh cắp dữ liệu (Juice Jacking)',
+        'C. Tắt màn hình và kệ thông báo đó',
+        'D. Nhập mật khẩu mở khóa máy để xác nhận sạc pin'
+      ],
+      answerIndex: 1,
+      explanation: 'Rất chuẩn! Một cổng sạc bình thường chỉ cung cấp điện năng, không bao giờ yêu cầu quyền truy cập dữ liệu hay "Tin cậy thiết bị".'
+    },
+    isCompleted: false
+  },
+  {
+    id: 'lesson-23',
+    weekNumber: 23,
+    releaseDate: '2027-01-18',
+    title: 'Bảo Vệ Tài Khoản Game Online, Vật Phẩm Ảo & Bẫy Nạp Thẻ Giá Rẻ',
+    topic: 'An toàn giải trí số',
+    icon: '🎮',
+    description: 'Bóc mẽ chiêu trò shop acc rác, tool hack skin miễn phí và cách giữ an toàn tuyệt đối cho tài khoản game cũng như tiền tiêu vặt của bạn.',
+    readTime: '4 phút',
+    difficulty: 'Dễ',
+    points: 150,
+    content: [
+      {
+        heading: '1. Cạm bẫy "Nhận Kim Cương / Skin Miễn Phí" & Tool Mod',
+        body: 'Nhiều trang web giả mạo sự kiện nhà phát hành game, yêu cầu nhập tài khoản Facebook/Garena/Google để nhận vật phẩm miễn phí. Thực chất đây là trang Phishing đánh cắp tài khoản ngay khi bạn bấm "Đăng nhập".',
+        warning: 'Các tệp cài đặt "Hack Map", "Mod Skin" tải từ link lạ thường bị gắn kèm mã độc đánh cắp mật khẩu toàn bộ trình duyệt và ví điện tử.'
+      },
+      {
+        heading: '2. Rủi ro giao dịch tài khoản qua trung gian ảo',
+        body: 'Kẻ lừa đảo thường lập fanpage giả mạo các YouTuber, Streamer nổi tiếng để bán acc VIP giá rẻ hoặc làm trung gian giao dịch, sau khi nhận tiền thẻ cào/chuyển khoản thì lập tức chặn liên hệ.',
+        tip: 'Mẹo: Chỉ nạp thẻ qua cổng thanh toán chính thức của nhà phát hành game và bật xác thực 2 lớp (2FA) cho tài khoản liên kết.'
+      }
+    ],
+    quiz: {
+      question: 'Một bình luận trên TikTok dẫn đường link website có giao diện giống hệt tựa game bạn chơi, hứa tặng 999 trang phục hiếm nếu đăng nhập tài khoản Facebook. Bạn nên làm gì?',
+      options: [
+        'A. Đăng nhập ngay kẻo hết suất sự kiện',
+        'B. Kiểm tra tên miền chính thức của nhà phát hành và tuyệt đối không nhập mật khẩu vào các đường link lạ từ bình luận',
+        'C. Dùng tài khoản phụ rồi chia sẻ link cho cả nhóm lớp cùng nhận',
+        'D. Nhập mật khẩu rồi đổi lại sau 5 phút'
+      ],
+      answerIndex: 1,
+      explanation: 'Chính xác! Nhà phát hành chỉ tổ chức sự kiện ngay trong ứng dụng game hoặc trên tên miền chính thức đã được xác minh.'
+    },
+    isCompleted: false
   }
 ];
 
@@ -667,9 +960,12 @@ export function buildWeeklyLessonsSchedule(storedLessons?: Lesson[], previewAllM
     };
   });
 
-  // TỰ ĐỘNG CẬP NHẬT THÊM CHO CÁC TUẦN TƯƠNG LAI NẾU THỜI GIAN ĐÃ VƯỢT QUÁ DANH MỤC GỐC:
-  if (currentWeek > MASTER_LESSONS_CATALOG.length) {
-    const extraWeeksNeeded = currentWeek - MASTER_LESSONS_CATALOG.length;
+  // TỰ ĐỘNG CẬP NHẬT THÊM CHO CÁC TUẦN TƯƠNG LAI ĐỂ LUÔN CÓ BÀI HỌC SẮP RA MẮT:
+  const MIN_UPCOMING_PREVIEW_WEEKS = 4;
+  const targetMaxWeek = Math.max(MASTER_LESSONS_CATALOG.length, currentWeek + MIN_UPCOMING_PREVIEW_WEEKS);
+
+  if (targetMaxWeek > MASTER_LESSONS_CATALOG.length) {
+    const extraWeeksNeeded = targetMaxWeek - MASTER_LESSONS_CATALOG.length;
     for (let i = 1; i <= extraWeeksNeeded; i++) {
       const weekNum = MASTER_LESSONS_CATALOG.length + i;
       const themeIdx = (i - 1) % EXTENDED_SAFETY_THEMES.length;
