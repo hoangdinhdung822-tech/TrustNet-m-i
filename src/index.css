@@ -494,7 +494,16 @@ html:not(.dark) .glass-panel {
   .cyber-page-stagger > * > *,
   .cyber-wipe-beam,
   .cyber-top-scan-bar,
-  .tn-cursor-ripple {
+  .tn-cursor-ripple,
+  .tn-robot-enter,
+  .tn-robot-float,
+  .tn-robot-shadow,
+  .tn-robot-orbit,
+  .tn-robot-eye-left,
+  .tn-robot-eye-right,
+  .tn-robot-particle-1,
+  .tn-robot-particle-2,
+  .tn-robot-particle-3 {
     animation: none !important;
   }
 
@@ -816,6 +825,117 @@ html.trustnet-custom-cursor [contenteditable="true"] {
 .tn-cursor-ripple-cta::after {
   border-color: #f59e0b;
   box-shadow: 0 0 14px rgba(245, 158, 11, 0.6);
+}
+
+/* ============================================================
+   TRUSTNET AI COMPANION ROBOT (Background Parallax & Life)
+   ============================================================ */
+@keyframes tn-robot-fade-scale {
+  0% {
+    opacity: 0;
+    transform: translate3d(18px, 12px, 0) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes tn-robot-levitate {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -11px, 0);
+  }
+}
+
+@keyframes tn-robot-shadow-pulse {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scaleX(0.84);
+    opacity: 0.45;
+  }
+}
+
+@keyframes tn-robot-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tn-robot-eye-blink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+  98% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes tn-robot-particle-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+    opacity: 0.95;
+  }
+}
+
+.tn-robot-enter {
+  animation: tn-robot-fade-scale 0.75s var(--ease-spring) both;
+}
+
+.tn-robot-mask {
+  -webkit-mask-image: radial-gradient(circle at 52% 48%, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0) 95%);
+  mask-image: radial-gradient(circle at 52% 48%, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0) 95%);
+}
+
+.tn-robot-float {
+  animation: tn-robot-levitate 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.tn-robot-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tn-robot-shadow-pulse 5.2s ease-in-out infinite;
+}
+
+.tn-robot-orbit {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tn-robot-orbit-spin 28s linear infinite;
+}
+
+.tn-robot-eye-left,
+.tn-robot-eye-right {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tn-robot-eye-blink 4.8s ease-in-out infinite;
+}
+
+.tn-robot-particle-1 {
+  animation: tn-robot-particle-drift 4.2s ease-in-out infinite;
+}
+
+.tn-robot-particle-2 {
+  animation: tn-robot-particle-drift 5.1s ease-in-out 1.1s infinite;
+}
+
+.tn-robot-particle-3 {
+  animation: tn-robot-particle-drift 4.7s ease-in-out 2.2s infinite;
 }
 
 

@@ -17,6 +17,7 @@ import { PostCard } from '../components/PostCard';
 import { CreatePostModal } from '../components/CreatePostModal';
 import { ReportModal } from '../components/ReportModal';
 import { AnimatedNumber } from '../components/AnimatedNumber';
+import { TrustNetCompanionRobot } from '../components/TrustNetCompanionRobot';
 import { DatabaseService } from '../services/dbMock';
 
 interface Props {
@@ -93,7 +94,11 @@ export const HomeFeed: React.FC<Props> = ({
   });
 
   return (
-    <div className="space-y-6 md:space-y-7">
+    <div className="relative">
+      {/* Interactive 2.5D Background AI Companion Robot (z-0, pointer-events: none, Mouse Parallax) */}
+      <TrustNetCompanionRobot />
+
+      <div className="relative z-10 space-y-6 md:space-y-7">
 
       {/* 1. Open Hero Greeting (Directly on canvas, spacious like reference) */}
       <section className="relative flex items-center justify-between gap-6 pt-1 motion-reveal">
@@ -104,19 +109,6 @@ export const HomeFeed: React.FC<Props> = ({
           <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
             Chúc bạn một ngày lướt mạng tỉnh táo và kiểm chứng thật nhiều thông tin chuẩn xác hôm nay! 🚀
           </p>
-        </div>
-
-        {/* Subtle Robot Mascot Watermark (right side, matching reference atmosphere) */}
-        <div className="hidden md:block shrink-0 opacity-20 dark:opacity-15 pointer-events-none select-none pr-4 motion-float-gentle">
-          <svg width="96" height="96" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-            <line x1="60" y1="8" x2="60" y2="24" stroke="currentColor" strokeWidth="4" strokeLinecap="round" className="text-blue-700 dark:text-cyan-400" />
-            <circle cx="60" cy="8" r="5" stroke="currentColor" strokeWidth="3" className="text-blue-700 dark:text-cyan-400" />
-            <rect x="24" y="24" width="72" height="54" rx="18" stroke="currentColor" strokeWidth="4" className="text-blue-700 dark:text-cyan-400" />
-            <circle cx="45" cy="48" r="7" stroke="currentColor" strokeWidth="3.5" className="text-blue-700 dark:text-cyan-400" />
-            <circle cx="75" cy="48" r="7" stroke="currentColor" strokeWidth="3.5" className="text-blue-700 dark:text-cyan-400" />
-            <path d="M44 65 Q60 73 76 65" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" className="text-blue-700 dark:text-cyan-400" />
-            <rect x="34" y="84" width="52" height="24" rx="10" stroke="currentColor" strokeWidth="4" className="text-blue-700 dark:text-cyan-400" />
-          </svg>
         </div>
       </section>
 
@@ -426,6 +418,7 @@ export const HomeFeed: React.FC<Props> = ({
         }}
       />
 
+      </div>
     </div>
   );
 };
