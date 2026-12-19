@@ -42,7 +42,7 @@ export const Sidebar: React.FC<Props> = ({ activeTab, setActiveTab, user, onLogo
       : 'HỌC SINH';
 
   return (
-    <aside className="hidden md:flex flex-col w-64 lg:w-[264px] shrink-0 sticky top-0 h-screen bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border-r border-slate-200/90 dark:border-slate-800 z-30">
+    <aside className="tn-sidebar hidden md:flex flex-col w-64 lg:w-[264px] shrink-0 sticky top-0 h-screen bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border-r border-slate-200/90 dark:border-slate-800 z-30">
       {/* Top Brand Logo Header (matches Top Navbar height h-16) */}
       <div className="h-16 px-5 border-b border-slate-200/80 dark:border-slate-800 flex items-center shrink-0">
         <button
@@ -84,8 +84,8 @@ export const Sidebar: React.FC<Props> = ({ activeTab, setActiveTab, user, onLogo
               aria-current={isActive ? 'page' : undefined}
               className={`w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-sm motion-btn group cursor-pointer border ${
                 isActive
-                  ? 'bg-blue-600 text-white border-slate-900 shadow-[3px_3px_0_0_#0f172a]'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-transparent hover:bg-mint-100/80 dark:hover:bg-slate-900 border-transparent hover:translate-x-0.5'
+                  ? 'bg-blue-600 dark:bg-gradient-to-r dark:from-orange-500 dark:to-amber-500 text-white border-slate-900 dark:border-orange-300/60 shadow-[3px_3px_0_0_#0f172a] dark:shadow-[0_0_22px_rgba(249,115,22,0.48)]'
+                  : 'text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white bg-transparent hover:bg-mint-100/80 dark:hover:bg-white/[0.06] border-transparent dark:hover:border-white/15 hover:translate-x-0.5'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">

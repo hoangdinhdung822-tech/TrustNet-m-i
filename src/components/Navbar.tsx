@@ -98,7 +98,7 @@ export const Navbar: React.FC<Props> = ({
       : 'HỌC SINH';
 
   return (
-    <header className="sticky top-0 z-30 w-full h-16 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border-b border-slate-200/90 dark:border-slate-800 transition-colors">
+    <header className="tn-navbar sticky top-0 z-30 w-full h-16 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border-b border-slate-200/90 dark:border-slate-800 transition-colors">
       <div className="h-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3 sm:gap-4">
 
         {/* Left: Mobile Logo + Clean Global Search Bar */}

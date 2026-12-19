@@ -93,21 +93,33 @@ export function App() {
 
   return (
     <div className={`min-h-screen flex transition-colors ${
-      isDark ? 'bg-slate-950 text-slate-100' : 'text-slate-900'
+      isDark ? 'bg-[#08080b] text-slate-100' : 'text-slate-900'
     }`} style={!isDark ? {
       backgroundColor: '#ccfbf1',
       backgroundImage: 'linear-gradient(rgba(37,99,235,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.06) 1px, transparent 1px)',
       backgroundSize: '32px 32px'
-    } : {}}>
+    } : {
+      backgroundColor: '#08080b',
+      backgroundImage: 'linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px)',
+      backgroundSize: '36px 36px'
+    }}>
       {/* Futuristic TrustNet AI Custom Cursor (Desktop fine pointer only) */}
       <CustomCursor />
       
-      {/* Background Cyber Ambient Lights (dark only) */}
+      {/* Obsidian Luminous Ambient Glows & Cyber Micro-Glyphs (Dark Mode only) */}
       {isDark && (
-        <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-          <div className="absolute -top-40 -left-40 w-96 h-96 bg-indigo-600/10 rounded-full blur-[120px]" />
-          <div className="absolute top-1/3 -right-40 w-96 h-96 bg-cyan-500/10 rounded-full blur-[140px]" />
-          <div className="absolute -bottom-40 left-1/3 w-96 h-96 bg-purple-600/10 rounded-full blur-[120px]" />
+        <div aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+          {/* Warm Amber/Orange Luminous Corner Glows (matching Obsidian Cyber aesthetic) */}
+          <div className="absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full bg-orange-600/[0.16] blur-[130px]" />
+          <div className="absolute top-[18%] right-[-8%] w-[460px] h-[460px] rounded-full bg-cyan-500/[0.11] blur-[130px]" />
+          <div className="absolute -bottom-36 left-[28%] w-[520px] h-[420px] rounded-full bg-amber-600/[0.12] blur-[140px]" />
+
+          {/* Subtle Cyber Security Micro-Glyphs on the Obsidian Grid */}
+          <span className="absolute top-[16%] right-[14%] font-mono text-xs font-bold tracking-widest text-amber-400/20 select-none">01</span>
+          <span className="absolute top-[11%] right-[24%] font-mono text-[11px] font-bold tracking-widest text-orange-400/15 select-none">2FA</span>
+          <span className="absolute bottom-[24%] right-[18%] font-mono text-xs font-bold tracking-widest text-cyan-400/15 select-none">AES-256</span>
+          <span className="absolute top-[52%] left-[20%] font-mono text-xs font-bold tracking-widest text-amber-400/15 select-none">01</span>
+          <span className="absolute bottom-[14%] left-[42%] font-mono text-[11px] font-bold tracking-widest text-orange-400/15 select-none">SSL/TLS</span>
         </div>
       )}
 
