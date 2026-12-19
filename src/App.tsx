@@ -15,6 +15,8 @@ import { AuthPage } from './pages/AuthPage';
 import { DatabaseService } from './services/dbMock';
 import { User } from './types';
 import { ShieldAlert } from 'lucide-react';
+import { PageTransition } from './components/PageTransition';
+import { CustomCursor } from './components/CustomCursor';
 
 export function App() {
   const [currentUser, setCurrentUser] = useState<User>(DatabaseService.getCurrentUser());
@@ -78,11 +80,14 @@ export function App() {
   // Nếu người dùng chưa đăng nhập, bắt buộc hiển thị màn hình Đăng nhập / Tạo tài khoản
   if (!isLoggedIn) {
     return (
-      <AuthPage
-        onLoginSuccess={handleLoginSuccess}
-        isDark={isDark}
-        setIsDark={setIsDark}
-      />
+      <>
+        <CustomCursor />
+        <AuthPage
+          onLoginSuccess={handleLoginSuccess}
+          isDark={isDark}
+          setIsDark={setIsDark}
+        />
+      </>
     );
   }
 
@@ -94,6 +99,8 @@ export function App() {
       backgroundImage: 'linear-gradient(rgba(37,99,235,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.06) 1px, transparent 1px)',
       backgroundSize: '32px 32px'
     } : {}}>
+      {/* Futuristic TrustNet AI Custom Cursor (Desktop fine pointer only) */}
+      <CustomCursor />
       
       {/* Background Cyber Ambient Lights (dark only) */}
       {isDark && (
@@ -128,7 +135,7 @@ export function App() {
         />
 
         <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-6 md:py-8 pb-24 md:pb-12 min-w-0">
-          <div key={activeTab} className="motion-page-enter">
+          <PageTransition pageKey={activeTab}>
           {activeTab === 'feed' && (
             <HomeFeed
               user={currentUser}
@@ -205,7 +212,7 @@ export function App() {
               </div>
             )
           )}
-          </div>
+          </PageTransition>
         </main>
 
       </div>

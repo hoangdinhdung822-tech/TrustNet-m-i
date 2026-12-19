@@ -489,7 +489,12 @@ html:not(.dark) .glass-panel {
   .animate-micro-pop,
   .motion-modal-backdrop,
   .motion-modal-panel,
-  .motion-bell-ring {
+  .motion-bell-ring,
+  .cyber-page-enter,
+  .cyber-page-stagger > * > *,
+  .cyber-wipe-beam,
+  .cyber-top-scan-bar,
+  .tn-cursor-ripple {
     animation: none !important;
   }
 
@@ -499,4 +504,318 @@ html:not(.dark) .glass-panel {
     transition: none !important;
   }
 }
+
+/* ============================================================
+   CINEMATIC CYBER-SWEEP PAGE TRANSITIONS (380-420ms GPU)
+   ============================================================ */
+@keyframes cyber-wipe-sweep {
+  0% {
+    transform: translate3d(-115%, 0, 0) skewX(-14deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(125%, 0, 0) skewX(-14deg);
+    opacity: 0;
+  }
+}
+
+@keyframes cyber-top-scan {
+  0% {
+    transform: translate3d(-100%, 0, 0) scaleX(0.45);
+    opacity: 0.2;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(110%, 0, 0) scaleX(1);
+    opacity: 0;
+  }
+}
+
+@keyframes cyber-page-reveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.994);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cyber-stagger-child {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.cyber-top-scan-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 65%;
+  height: 2.5px;
+  background: linear-gradient(90deg, transparent 0%, #06b6d4 35%, #2563eb 75%, #22d3ee 100%);
+  box-shadow: 0 0 12px rgba(6, 182, 212, 0.75);
+  animation: cyber-top-scan 0.38s var(--ease-spring) forwards;
+  will-change: transform, opacity;
+}
+
+.cyber-wipe-beam {
+  position: absolute;
+  top: -10%;
+  left: 0;
+  width: 42vw;
+  min-width: 240px;
+  max-width: 560px;
+  height: 120%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(6, 182, 212, 0.06) 28%,
+    rgba(37, 99, 235, 0.14) 68%,
+    rgba(34, 211, 238, 0.28) 92%,
+    rgba(37, 99, 235, 0.08) 97%,
+    transparent 100%
+  );
+  border-right: 1.5px solid rgba(34, 211, 238, 0.65);
+  box-shadow: 4px 0 22px rgba(6, 182, 212, 0.28);
+  animation: cyber-wipe-sweep 0.40s var(--ease-spring) forwards;
+  will-change: transform, opacity;
+}
+
+.dark .cyber-wipe-beam {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(6, 182, 212, 0.08) 28%,
+    rgba(59, 130, 246, 0.18) 68%,
+    rgba(34, 211, 238, 0.34) 92%,
+    rgba(99, 102, 241, 0.12) 97%,
+    transparent 100%
+  );
+  border-right-color: rgba(34, 211, 238, 0.85);
+  box-shadow: 4px 0 28px rgba(34, 211, 238, 0.4);
+}
+
+.cyber-page-enter {
+  animation: cyber-page-reveal 0.38s var(--ease-spring) both;
+  will-change: transform, opacity;
+}
+
+/* Automatic micro-stagger for top-level page blocks on route change */
+.cyber-page-stagger > * > :nth-child(1) {
+  animation: cyber-stagger-child 0.38s var(--ease-spring) 35ms both;
+}
+.cyber-page-stagger > * > :nth-child(2) {
+  animation: cyber-stagger-child 0.40s var(--ease-spring) 80ms both;
+}
+.cyber-page-stagger > * > :nth-child(3) {
+  animation: cyber-stagger-child 0.42s var(--ease-spring) 125ms both;
+}
+.cyber-page-stagger > * > :nth-child(4) {
+  animation: cyber-stagger-child 0.44s var(--ease-spring) 170ms both;
+}
+.cyber-page-stagger > * > :nth-child(5) {
+  animation: cyber-stagger-child 0.46s var(--ease-spring) 210ms both;
+}
+
+/* ============================================================
+   TRUSTNET AI FUTURISTIC CUSTOM CURSOR (Desktop Fine Pointer)
+   ============================================================ */
+html.trustnet-custom-cursor,
+html.trustnet-custom-cursor * {
+  cursor: none !important;
+}
+
+/* Giữ khả năng chọn văn bản dễ chịu trong các ô input */
+html.trustnet-custom-cursor input,
+html.trustnet-custom-cursor textarea,
+html.trustnet-custom-cursor [contenteditable="true"] {
+  caret-color: #06b6d4;
+}
+
+.tn-cursor-aura {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 84px;
+  height: 84px;
+  margin-left: -42px;
+  margin-top: -42px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.14) 0%, rgba(37, 99, 235, 0.05) 45%, transparent 72%);
+  transition: opacity 0.25s ease;
+  will-change: transform, opacity;
+}
+
+.dark .tn-cursor-aura {
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.16) 0%, rgba(59, 130, 246, 0.06) 45%, transparent 72%);
+}
+
+.tn-cursor-aura[data-state="cta"] {
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.16) 0%, rgba(6, 182, 212, 0.10) 48%, transparent 72%);
+}
+
+.tn-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  will-change: transform, opacity;
+}
+
+.tn-cursor-ring-inner {
+  display: block;
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+  margin-top: -16px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(37, 99, 235, 0.72);
+  box-shadow: 0 0 12px rgba(6, 182, 212, 0.30);
+  background: transparent;
+  transition:
+    transform 0.22s var(--ease-spring),
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    border-width 0.2s ease;
+}
+
+.dark .tn-cursor-ring-inner {
+  border-color: rgba(34, 211, 238, 0.8);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.42);
+}
+
+/* Hover interactive elements: expand & shift to vibrant cyan */
+.tn-cursor-ring[data-state="pointer"] .tn-cursor-ring-inner {
+  transform: scale(1.42);
+  border-color: #06b6d4;
+  background-color: rgba(6, 182, 212, 0.08);
+  box-shadow: 0 0 18px rgba(6, 182, 212, 0.45);
+}
+
+/* Hover priority CTA buttons (AI Fact Check, Create Post, etc.): Cybersecurity HUD Gold-Cyan */
+.tn-cursor-ring[data-state="cta"] .tn-cursor-ring-inner {
+  transform: scale(1.58);
+  border-color: #f59e0b;
+  border-width: 2px;
+  background-color: rgba(6, 182, 212, 0.10);
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.45), inset 0 0 10px rgba(34, 211, 238, 0.28);
+}
+
+/* Press compression */
+.tn-cursor-ring[data-pressed="true"] .tn-cursor-ring-inner {
+  transform: scale(0.84) !important;
+}
+
+.tn-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+  will-change: transform, opacity;
+}
+
+.tn-cursor-dot-inner {
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  margin-top: -3.5px;
+  border-radius: 9999px;
+  background: #2563eb;
+  box-shadow: 0 0 10px rgba(6, 182, 212, 0.75);
+  transition:
+    width 0.18s var(--ease-spring),
+    height 0.18s var(--ease-spring),
+    margin 0.18s var(--ease-spring),
+    border-radius 0.18s ease,
+    background-color 0.18s ease,
+    transform 0.16s var(--ease-spring);
+}
+
+.dark .tn-cursor-dot-inner {
+  background: #22d3ee;
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.9);
+}
+
+.tn-cursor-dot[data-state="pointer"] .tn-cursor-dot-inner {
+  background: #06b6d4;
+  transform: scale(0.82);
+}
+
+.tn-cursor-dot[data-state="cta"] .tn-cursor-dot-inner {
+  background: #f59e0b;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.9);
+  transform: scale(1.1);
+}
+
+/* Text input hover: morph smoothly into a sleek vertical cyan caret */
+.tn-cursor-dot[data-state="text"] .tn-cursor-dot-inner {
+  width: 2px;
+  height: 18px;
+  margin-left: -1px;
+  margin-top: -9px;
+  border-radius: 2px;
+  background: #06b6d4;
+  box-shadow: 0 0 8px rgba(6, 182, 212, 0.75);
+}
+
+.tn-cursor-dot[data-pressed="true"] .tn-cursor-dot-inner {
+  transform: scale(0.7);
+}
+
+/* Click Ripple / Pulse */
+@keyframes tn-cursor-ripple-anim {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.15);
+    opacity: 0;
+  }
+}
+
+.tn-cursor-ripple {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.tn-cursor-ripple::after {
+  content: '';
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  border: 1.5px solid #06b6d4;
+  box-shadow: 0 0 12px rgba(6, 182, 212, 0.5);
+  animation: tn-cursor-ripple-anim 0.44s var(--ease-spring) forwards;
+}
+
+.tn-cursor-ripple-cta::after {
+  border-color: #f59e0b;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.6);
+}
+
 
