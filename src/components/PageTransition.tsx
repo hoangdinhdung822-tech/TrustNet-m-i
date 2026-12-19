@@ -101,15 +101,15 @@ export const PageTransition: React.FC<PageTransitionProps> = ({ pageKey, childre
     setSweepId((id) => id + 1);
     setIsSweeping(true);
 
-    // Đổi sang trang mới êm ái đúng lúc 4 dải màu che phủ toàn màn hình (470ms)
+    // Đổi sang trang mới êm ái đúng thời điểm tấm màn lướt qua giữa màn hình (470ms)
     const swapTimer = window.setTimeout(() => {
       setDisplayedKey(pageKey);
     }, 470);
 
-    // Dọn dẹp lớp chuyển cảnh sau khi lướt hoàn toàn qua mép phải (1060ms)
+    // Dọn dẹp lớp chuyển cảnh ngay khi lướt hết qua mép phải (990ms)
     const endTimer = window.setTimeout(() => {
       setIsSweeping(false);
-    }, 1060);
+    }, 990);
 
     return () => {
       window.clearTimeout(swapTimer);
