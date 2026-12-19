@@ -991,10 +991,10 @@ html.trustnet-custom-cursor [contenteditable="true"] {
     opacity: 0;
   }
   12% {
-    opacity: 1;
+    opacity: 0.72;
   }
   86% {
-    opacity: 0.9;
+    opacity: 0.65;
   }
   100% {
     transform: translate3d(var(--drift-x, 12px), -12vh, 0) rotate(12deg);
