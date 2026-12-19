@@ -566,10 +566,8 @@ html:not(.dark) .glass-panel {
   .motion-bell-ring,
   .cyber-page-enter,
   .cyber-page-stagger > * > *,
-  .starlight-curtain-backdrop,
-  .starlight-curtain-star,
-  .starlight-curtain-emblem,
-  .cyber-top-scan-bar,
+  .basic-ocean-curtain,
+  .basic-curtain-star,
   .tn-cursor-ripple,
   .tn-robot-enter,
   .tn-robot-float,
@@ -591,99 +589,46 @@ html:not(.dark) .glass-panel {
 }
 
 /* ============================================================
-   FULL-SCREEN STARLIGHT CURTAIN WIPE TRANSITION (~680ms GPU)
+   BASIC 4-BAND WHITE & OCEAN BLUE WIPE TRANSITION (~1020ms GPU)
    ============================================================ */
-@keyframes starlight-curtain-wipe {
+@keyframes basic-ocean-wipe {
   0% {
-    transform: translate3d(-128%, 0, 0) skewX(-8deg);
-  }
-  38% {
-    transform: translate3d(-12%, 0, 0) skewX(-8deg);
-  }
-  52% {
-    transform: translate3d(-6%, 0, 0) skewX(-8deg);
-  }
-  100% {
-    transform: translate3d(124%, 0, 0) skewX(-8deg);
-  }
-}
-
-@keyframes starlight-curtain-star-glide {
-  0% {
-    transform: translate3d(-40px, 0, 0) scale(0.6);
-    opacity: 0.35;
-  }
-  45% {
-    transform: translate3d(28px, calc(var(--drift-y, 0px) * 0.6), 0) scale(1.12);
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(110px, var(--drift-y, 0px), 0) scale(0.45);
-    opacity: 0.2;
-  }
-}
-
-@keyframes starlight-curtain-star-hero-glide {
-  0% {
-    transform: translate3d(-55px, 0, 0) scale(0.5);
-    opacity: 0.4;
+    transform: translate3d(-102%, 0, 0);
   }
   42% {
-    transform: translate3d(35px, calc(var(--drift-y, 0px) * 0.55), 0) scale(1.42);
-    opacity: 1;
+    transform: translate3d(0%, 0, 0);
+  }
+  54% {
+    transform: translate3d(0%, 0, 0);
   }
   100% {
-    transform: translate3d(130px, var(--drift-y, 0px), 0) scale(0.3);
-    opacity: 0.15;
+    transform: translate3d(102%, 0, 0);
   }
 }
 
-@keyframes starlight-emblem-pulse {
+@keyframes basic-star-twinkle {
   0% {
-    transform: translate(-50%, -50%) scale(0.75);
-    opacity: 0;
-  }
-  42% {
-    transform: translate(-50%, -50%) scale(1.06);
-    opacity: 0.95;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(1.18);
-    opacity: 0;
-  }
-}
-
-@keyframes starlight-spin-anim {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(220deg);
-  }
-}
-
-@keyframes cyber-top-scan {
-  0% {
-    transform: translate3d(-100%, 0, 0) scaleX(0.5);
+    transform: scale(0.65) rotate(-10deg);
     opacity: 0.4;
   }
-  35% {
+  48% {
+    transform: scale(1.12) rotate(8deg);
     opacity: 1;
   }
   100% {
-    transform: translate3d(120%, 0, 0) scaleX(1);
-    opacity: 0;
+    transform: scale(0.75) rotate(18deg);
+    opacity: 0.45;
   }
 }
 
 @keyframes cyber-page-reveal {
   0% {
     opacity: 0;
-    transform: translate3d(-14px, 6px, 0) scale(0.99);
+    transform: translate3d(0, 8px, 0);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -698,102 +643,33 @@ html:not(.dark) .glass-panel {
   }
 }
 
-.cyber-top-scan-bar {
+/* 4 dải màu phẳng cơ bản phủ kín 100% màn hình, chuyển động êm dịu */
+.basic-ocean-curtain {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 80%;
-  height: 3.5px;
-  background: linear-gradient(90deg, transparent 0%, #1D4ED8 25%, #2563EB 55%, #00E5FF 85%, #FFFFFF 100%);
-  box-shadow: 0 0 18px rgba(0, 229, 255, 0.95);
-  animation: cyber-top-scan 0.68s var(--ease-spring) forwards;
-  will-change: transform, opacity;
-}
-
-/* Tấm Background che kín 100% màn hình quét từ trái sang phải */
-.starlight-curtain-backdrop {
-  position: absolute;
-  top: -8%;
-  left: 0;
-  width: 132vw;
-  height: 116%;
-  background: linear-gradient(
-    115deg,
-    #0b1533 0%,
-    #1e3a8a 26%,
-    #2563eb 56%,
-    #0284c7 80%,
-    #00d8ff 96%,
-    #ffffff 100%
-  );
-  border-left: 3px solid rgba(147, 197, 253, 0.9);
-  border-right: 4px solid #ffffff;
-  box-shadow:
-    12px 0 48px rgba(0, 229, 255, 0.75),
-    -12px 0 42px rgba(37, 99, 235, 0.65);
-  animation: starlight-curtain-wipe 0.68s cubic-bezier(0.65, 0, 0.25, 1) forwards;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  animation: basic-ocean-wipe 1.02s cubic-bezier(0.65, 0, 0.35, 1) forwards;
   will-change: transform;
   overflow: hidden;
 }
 
-.starlight-curtain-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(0, 229, 255, 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(147, 197, 253, 0.12) 1px, transparent 1px);
-  background-size: 40px 40px;
-  opacity: 0.8;
+.basic-ocean-band {
+  width: 100%;
+  height: 100%;
 }
 
-.starlight-curtain-glow {
+.basic-curtain-star {
   position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 35% 35%, rgba(0, 229, 255, 0.32) 0%, transparent 48%),
-    radial-gradient(circle at 72% 62%, rgba(255, 255, 255, 0.22) 0%, transparent 44%);
-}
-
-.starlight-curtain-emblem {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  filter: drop-shadow(0 0 22px rgba(0, 229, 255, 0.9));
-  animation: starlight-emblem-pulse 0.66s ease-out forwards;
-}
-
-.starlight-curtain-star {
-  position: absolute;
-  display: inline-flex;
-  align-items: center;
   pointer-events: none;
-  animation: starlight-curtain-star-glide 0.66s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: basic-star-twinkle 0.96s ease-in-out both;
   will-change: transform, opacity;
 }
 
-.starlight-curtain-star-hero {
-  animation-name: starlight-curtain-star-hero-glide;
-}
-
-.starlight-trail {
-  display: block;
-  border-radius: 9999px;
-  margin-right: -4px;
-  opacity: 0.92;
-}
-
-.starlight-core {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.starlight-spin {
-  animation: starlight-spin-anim 0.65s linear forwards;
-}
-
 .cyber-page-enter {
-  animation: cyber-page-reveal 0.42s var(--ease-spring) both;
+  animation: cyber-page-reveal 0.38s var(--ease-spring) both;
   will-change: transform, opacity;
 }
 
