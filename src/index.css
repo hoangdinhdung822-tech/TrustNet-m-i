@@ -577,7 +577,8 @@ html:not(.dark) .glass-panel {
   .tn-robot-eye-right,
   .tn-robot-particle-1,
   .tn-robot-particle-2,
-  .tn-robot-particle-3 {
+  .tn-robot-particle-3,
+  .tn-bg-floating-icon {
     animation: none !important;
   }
 
@@ -979,6 +980,36 @@ html.trustnet-custom-cursor [contenteditable="true"] {
 
 .tn-robot-particle-3 {
   animation: tn-robot-particle-drift 4.7s ease-in-out 2.2s infinite;
+}
+
+/* ============================================================
+   FLOATING TINY BACKGROUND ICONS (Bottom -> Top Continuous)
+   ============================================================ */
+@keyframes tn-bg-float-up {
+  0% {
+    transform: translate3d(0, 106vh, 0) rotate(-6deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  86% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 12px), -12vh, 0) rotate(12deg);
+    opacity: 0;
+  }
+}
+
+.tn-bg-floating-icon {
+  position: absolute;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: tn-bg-float-up 24s linear infinite;
+  will-change: transform, opacity;
 }
 
 
