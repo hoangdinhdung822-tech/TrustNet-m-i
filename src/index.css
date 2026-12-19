@@ -495,6 +495,7 @@ html:not(.dark) .glass-panel {
   .cyber-wipe-beam,
   .cyber-top-scan-bar,
   .starlight-ribbon,
+  .starlight-ribbon-secondary,
   .starlight-particle,
   .starlight-core,
   .tn-cursor-ripple,
@@ -629,11 +630,11 @@ html:not(.dark) .glass-panel {
   position: absolute;
   top: 0;
   left: 0;
-  width: 68%;
-  height: 2.5px;
-  background: linear-gradient(90deg, transparent 0%, #2563EB 30%, #00E5FF 72%, #FFFFFF 100%);
-  box-shadow: 0 0 14px rgba(0, 229, 255, 0.85);
-  animation: cyber-top-scan 0.56s var(--ease-spring) forwards;
+  width: 75%;
+  height: 3.5px;
+  background: linear-gradient(90deg, transparent 0%, #1D4ED8 25%, #2563EB 55%, #00E5FF 85%, #FFFFFF 100%);
+  box-shadow: 0 0 18px rgba(37, 99, 235, 0.9), 0 0 10px rgba(0, 229, 255, 0.95);
+  animation: cyber-top-scan 0.64s var(--ease-spring) forwards;
   will-change: transform, opacity;
 }
 
@@ -641,22 +642,22 @@ html:not(.dark) .glass-panel {
   position: absolute;
   top: -12%;
   left: 0;
-  width: 24vw;
-  min-width: 160px;
-  max-width: 340px;
+  width: 36vw;
+  min-width: 220px;
+  max-width: 520px;
   height: 124%;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(37, 99, 235, 0.05) 35%,
-    rgba(0, 229, 255, 0.14) 76%,
-    rgba(147, 197, 253, 0.22) 93%,
-    rgba(255, 255, 255, 0.35) 98%,
+    rgba(29, 78, 216, 0.08) 22%,
+    rgba(37, 99, 235, 0.22) 58%,
+    rgba(0, 216, 255, 0.36) 86%,
+    rgba(255, 255, 255, 0.62) 96%,
     transparent 100%
   );
-  border-right: 1.5px solid rgba(0, 229, 255, 0.65);
-  box-shadow: 4px 0 24px rgba(0, 229, 255, 0.30);
-  animation: starlight-ribbon-sweep 0.58s var(--ease-spring) forwards;
+  border-right: 2.5px solid rgba(0, 229, 255, 0.95);
+  box-shadow: 6px 0 32px rgba(37, 99, 235, 0.48), 2px 0 16px rgba(0, 229, 255, 0.72);
+  animation: starlight-ribbon-sweep 0.66s var(--ease-spring) forwards;
   will-change: transform, opacity;
 }
 
@@ -664,14 +665,35 @@ html:not(.dark) .glass-panel {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(37, 99, 235, 0.08) 35%,
-    rgba(0, 229, 255, 0.18) 76%,
-    rgba(147, 197, 253, 0.26) 93%,
-    rgba(255, 255, 255, 0.42) 98%,
+    rgba(37, 99, 235, 0.14) 22%,
+    rgba(0, 216, 255, 0.28) 62%,
+    rgba(147, 197, 253, 0.42) 88%,
+    rgba(255, 255, 255, 0.68) 97%,
     transparent 100%
   );
-  border-right-color: rgba(0, 229, 255, 0.85);
-  box-shadow: 4px 0 30px rgba(0, 229, 255, 0.45);
+  border-right-color: #00E5FF;
+  box-shadow: 6px 0 40px rgba(0, 229, 255, 0.65), 2px 0 18px rgba(37, 99, 235, 0.6);
+}
+
+.starlight-ribbon-secondary {
+  position: absolute;
+  top: -12%;
+  left: 0;
+  width: 16vw;
+  min-width: 110px;
+  max-width: 240px;
+  height: 124%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(37, 99, 235, 0.12) 55%,
+    rgba(0, 229, 255, 0.28) 90%,
+    transparent 100%
+  );
+  border-right: 1.5px solid rgba(37, 99, 235, 0.75);
+  animation: starlight-ribbon-sweep 0.72s var(--ease-spring) 75ms forwards;
+  opacity: 0;
+  will-change: transform, opacity;
 }
 
 .starlight-particle {
