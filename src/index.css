@@ -494,6 +494,9 @@ html:not(.dark) .glass-panel {
   .cyber-page-stagger > * > *,
   .cyber-wipe-beam,
   .cyber-top-scan-bar,
+  .starlight-ribbon,
+  .starlight-particle,
+  .starlight-core,
   .tn-cursor-ripple,
   .tn-robot-enter,
   .tn-robot-float,
@@ -515,35 +518,87 @@ html:not(.dark) .glass-panel {
 }
 
 /* ============================================================
-   CINEMATIC CYBER-SWEEP PAGE TRANSITIONS (380-420ms GPU)
+   STARLIGHT SWEEP PAGE TRANSITIONS (500-700ms GPU Digital Magic)
    ============================================================ */
-@keyframes cyber-wipe-sweep {
+@keyframes starlight-ribbon-sweep {
   0% {
-    transform: translate3d(-115%, 0, 0) skewX(-14deg);
+    transform: translate3d(-115%, 0, 0) skewX(-16deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  75% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(130%, 0, 0) skewX(-16deg);
+    opacity: 0;
+  }
+}
+
+@keyframes starlight-fly {
+  0% {
+    transform: translate3d(-16vw, 0, 0) scale(0.55);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  58% {
+    transform: translate3d(58vw, calc(var(--drift-y, 0px) * 0.65), 0) scale(1.06);
+    opacity: 0.98;
+  }
+  84% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(118vw, var(--drift-y, 0px), 0) scale(0.25);
+    opacity: 0;
+  }
+}
+
+@keyframes starlight-fly-hero {
+  0% {
+    transform: translate3d(-18vw, 0, 0) scale(0.45);
     opacity: 0;
   }
   18% {
     opacity: 1;
   }
-  80% {
-    opacity: 0.9;
+  46% {
+    transform: translate3d(46vw, calc(var(--drift-y, 0px) * 0.5), 0) scale(1.38);
+    opacity: 1;
+  }
+  76% {
+    transform: translate3d(86vw, calc(var(--drift-y, 0px) * 0.85), 0) scale(0.85);
+    opacity: 0.85;
   }
   100% {
-    transform: translate3d(125%, 0, 0) skewX(-14deg);
+    transform: translate3d(122vw, var(--drift-y, 0px), 0) scale(0.15);
     opacity: 0;
+  }
+}
+
+@keyframes starlight-spin-anim {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(210deg);
   }
 }
 
 @keyframes cyber-top-scan {
   0% {
     transform: translate3d(-100%, 0, 0) scaleX(0.45);
-    opacity: 0.2;
+    opacity: 0.25;
   }
   30% {
     opacity: 1;
   }
   100% {
-    transform: translate3d(110%, 0, 0) scaleX(1);
+    transform: translate3d(115%, 0, 0) scaleX(1);
     opacity: 0;
   }
 }
@@ -551,7 +606,7 @@ html:not(.dark) .glass-panel {
 @keyframes cyber-page-reveal {
   0% {
     opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.994);
+    transform: translate3d(-14px, 8px, 0) scale(0.988);
   }
   100% {
     opacity: 1;
@@ -574,71 +629,106 @@ html:not(.dark) .glass-panel {
   position: absolute;
   top: 0;
   left: 0;
-  width: 65%;
+  width: 68%;
   height: 2.5px;
-  background: linear-gradient(90deg, transparent 0%, #06b6d4 35%, #2563eb 75%, #22d3ee 100%);
-  box-shadow: 0 0 12px rgba(6, 182, 212, 0.75);
-  animation: cyber-top-scan 0.38s var(--ease-spring) forwards;
+  background: linear-gradient(90deg, transparent 0%, #2563EB 30%, #00E5FF 72%, #FFFFFF 100%);
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.85);
+  animation: cyber-top-scan 0.56s var(--ease-spring) forwards;
   will-change: transform, opacity;
 }
 
-.cyber-wipe-beam {
+.starlight-ribbon {
   position: absolute;
-  top: -10%;
+  top: -12%;
   left: 0;
-  width: 42vw;
-  min-width: 240px;
-  max-width: 560px;
-  height: 120%;
+  width: 24vw;
+  min-width: 160px;
+  max-width: 340px;
+  height: 124%;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(6, 182, 212, 0.06) 28%,
-    rgba(37, 99, 235, 0.14) 68%,
-    rgba(34, 211, 238, 0.28) 92%,
-    rgba(37, 99, 235, 0.08) 97%,
+    rgba(37, 99, 235, 0.05) 35%,
+    rgba(0, 229, 255, 0.14) 76%,
+    rgba(147, 197, 253, 0.22) 93%,
+    rgba(255, 255, 255, 0.35) 98%,
     transparent 100%
   );
-  border-right: 1.5px solid rgba(34, 211, 238, 0.65);
-  box-shadow: 4px 0 22px rgba(6, 182, 212, 0.28);
-  animation: cyber-wipe-sweep 0.40s var(--ease-spring) forwards;
+  border-right: 1.5px solid rgba(0, 229, 255, 0.65);
+  box-shadow: 4px 0 24px rgba(0, 229, 255, 0.30);
+  animation: starlight-ribbon-sweep 0.58s var(--ease-spring) forwards;
   will-change: transform, opacity;
 }
 
-.dark .cyber-wipe-beam {
+.dark .starlight-ribbon {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(6, 182, 212, 0.08) 28%,
-    rgba(59, 130, 246, 0.18) 68%,
-    rgba(34, 211, 238, 0.34) 92%,
-    rgba(99, 102, 241, 0.12) 97%,
+    rgba(37, 99, 235, 0.08) 35%,
+    rgba(0, 229, 255, 0.18) 76%,
+    rgba(147, 197, 253, 0.26) 93%,
+    rgba(255, 255, 255, 0.42) 98%,
     transparent 100%
   );
-  border-right-color: rgba(34, 211, 238, 0.85);
-  box-shadow: 4px 0 28px rgba(34, 211, 238, 0.4);
+  border-right-color: rgba(0, 229, 255, 0.85);
+  box-shadow: 4px 0 30px rgba(0, 229, 255, 0.45);
+}
+
+.starlight-particle {
+  position: absolute;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  pointer-events: none;
+  opacity: 0;
+  animation-name: starlight-fly;
+  animation-timing-function: cubic-bezier(0.2, 0.85, 0.28, 1);
+  animation-fill-mode: forwards;
+  will-change: transform, opacity;
+}
+
+.starlight-particle-hero {
+  animation-name: starlight-fly-hero;
+}
+
+.starlight-trail {
+  display: block;
+  border-radius: 9999px;
+  margin-right: -4px;
+  opacity: 0.88;
+}
+
+.starlight-core {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.starlight-spin {
+  animation: starlight-spin-anim 0.6s linear forwards;
 }
 
 .cyber-page-enter {
-  animation: cyber-page-reveal 0.38s var(--ease-spring) both;
+  animation: cyber-page-reveal 0.46s var(--ease-spring) both;
   will-change: transform, opacity;
 }
 
 /* Automatic micro-stagger for top-level page blocks on route change */
 .cyber-page-stagger > * > :nth-child(1) {
-  animation: cyber-stagger-child 0.38s var(--ease-spring) 35ms both;
+  animation: cyber-stagger-child 0.40s var(--ease-spring) 45ms both;
 }
 .cyber-page-stagger > * > :nth-child(2) {
-  animation: cyber-stagger-child 0.40s var(--ease-spring) 80ms both;
+  animation: cyber-stagger-child 0.42s var(--ease-spring) 95ms both;
 }
 .cyber-page-stagger > * > :nth-child(3) {
-  animation: cyber-stagger-child 0.42s var(--ease-spring) 125ms both;
+  animation: cyber-stagger-child 0.44s var(--ease-spring) 145ms both;
 }
 .cyber-page-stagger > * > :nth-child(4) {
-  animation: cyber-stagger-child 0.44s var(--ease-spring) 170ms both;
+  animation: cyber-stagger-child 0.46s var(--ease-spring) 190ms both;
 }
 .cyber-page-stagger > * > :nth-child(5) {
-  animation: cyber-stagger-child 0.46s var(--ease-spring) 210ms both;
+  animation: cyber-stagger-child 0.48s var(--ease-spring) 230ms both;
 }
 
 /* ============================================================
