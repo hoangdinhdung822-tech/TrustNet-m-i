@@ -1,17 +1,17 @@
 import React, { useState, useRef } from 'react';
-import { 
-  Bot, 
-  Search, 
-  Sparkles, 
-  ExternalLink, 
-  AlertCircle, 
-  CheckCircle2, 
-  HelpCircle, 
-  XCircle, 
-  FileText, 
-  Link as LinkIcon, 
-  Image as ImageIcon, 
-  Loader2, 
+import {
+  Bot,
+  Search,
+  Sparkles,
+  ExternalLink,
+  AlertCircle,
+  CheckCircle2,
+  HelpCircle,
+  XCircle,
+  FileText,
+  Link as LinkIcon,
+  Image as ImageIcon,
+  Loader2,
   Settings,
   Zap,
   Shield,
@@ -91,10 +91,10 @@ const FactCheckResultView: React.FC<FactCheckResultViewProps> = ({ result, scrol
   const credibilityScore = isFalse
     ? (result.score !== undefined && result.score <= 20 ? result.score : Math.max(4, Math.min(12, 100 - (result.confidence || 90))) || 8)
     : isTrue
-    ? (result.score ?? result.confidence ?? 92)
-    : isMisleading
-    ? (result.score !== undefined && result.score <= 50 ? result.score : 35)
-    : (result.score !== undefined && result.score <= 35 ? result.score : 15);
+      ? (result.score ?? result.confidence ?? 92)
+      : isMisleading
+        ? (result.score !== undefined && result.score <= 50 ? result.score : 35)
+        : (result.score !== undefined && result.score <= 35 ? result.score : 15);
 
   const keyEvidence = result.keyEvidence ?? [];
   const limitations = result.limitations ?? result.unverifiedPoints ?? [];
@@ -116,7 +116,7 @@ const FactCheckResultView: React.FC<FactCheckResultViewProps> = ({ result, scrol
 
   return (
     <section className="bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[6px_6px_0_0_#0f172a] rounded-3xl p-6 md:p-8 space-y-7 animate-in zoom-in-95 duration-200 text-slate-900 dark:text-slate-100">
-      
+
       {/* Top Header: BÁO CÁO KIỂM CHỨNG & VERDICT BADGE & SCORE */}
       <div className="pb-6 border-b-2 border-slate-900 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-2">
@@ -142,11 +142,10 @@ const FactCheckResultView: React.FC<FactCheckResultViewProps> = ({ result, scrol
           {/* [VERDICT BADGE] + Live Grounding Pill */}
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <AiStatusBadge verdict={result.verdict} size="lg" showScore={false} />
-            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black border border-slate-900 shadow-[1px_1px_0_0_#0f172a] ${
-              isLiveSearchVerified
-                ? 'bg-emerald-100 text-emerald-950 dark:bg-emerald-500/20 dark:text-emerald-300'
-                : 'bg-amber-100 text-amber-950 dark:bg-amber-500/20 dark:text-amber-300'
-            }`}>
+            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black border border-slate-900 shadow-[1px_1px_0_0_#0f172a] ${isLiveSearchVerified
+              ? 'bg-emerald-100 text-emerald-950 dark:bg-emerald-500/20 dark:text-emerald-300'
+              : 'bg-amber-100 text-amber-950 dark:bg-amber-500/20 dark:text-amber-300'
+              }`}>
               <span className={`w-2 h-2 rounded-full ${isLiveSearchVerified ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
               {isLiveSearchVerified ? 'Đã đối chiếu trực tiếp Google Search' : 'Phân tích AI tổng hợp'}
             </span>
@@ -154,45 +153,42 @@ const FactCheckResultView: React.FC<FactCheckResultViewProps> = ({ result, scrol
         </div>
 
         {/* Credibility Score Gauge */}
-        <div className={`flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] shrink-0 ${
-          isFalse 
-            ? 'bg-rose-100 dark:bg-rose-950/40 text-rose-950 dark:text-rose-200' 
-            : isTrue 
-            ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-200' 
-            : isMisleading 
-            ? 'bg-amber-100 dark:bg-amber-950/40 text-amber-950 dark:text-amber-200' 
-            : 'bg-mint-50 dark:bg-slate-900/90 text-slate-900 dark:text-slate-200'
-        }`}>
+        <div className={`flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] shrink-0 ${isFalse
+          ? 'bg-rose-100 dark:bg-rose-950/40 text-rose-950 dark:text-rose-200'
+          : isTrue
+            ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-200'
+            : isMisleading
+              ? 'bg-amber-100 dark:bg-amber-950/40 text-amber-950 dark:text-amber-200'
+              : 'bg-mint-50 dark:bg-slate-900/90 text-slate-900 dark:text-slate-200'
+          }`}>
           <div className="text-center pr-3 border-r-2 border-slate-900">
             <span className="text-[10px] uppercase font-black text-slate-700 dark:text-slate-400 block tracking-wider">
               Mức độ tin cậy
             </span>
-            <span className={`text-2xl md:text-3xl font-black font-mono ${
-              isFalse ? 'text-rose-600 dark:text-rose-400' :
+            <span className={`text-2xl md:text-3xl font-black font-mono ${isFalse ? 'text-rose-600 dark:text-rose-400' :
               isTrue ? 'text-emerald-600 dark:text-emerald-400' :
-              isMisleading ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-slate-400'
-            }`}>
+                isMisleading ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-slate-400'
+              }`}>
               <AnimatedNumber value={credibilityScore} /><span className="text-xs font-normal text-slate-600 dark:text-slate-500">/100</span>
             </span>
           </div>
           <div className="text-[11px] text-slate-800 dark:text-slate-300 max-w-[155px] leading-tight space-y-0.5">
-            <div className={`font-black ${
-              isFalse ? 'text-rose-700 dark:text-rose-400' :
+            <div className={`font-black ${isFalse ? 'text-rose-700 dark:text-rose-400' :
               isTrue ? 'text-emerald-700 dark:text-emerald-400' :
-              isMisleading ? 'text-amber-700 dark:text-amber-400' : 'text-slate-900 dark:text-slate-300'
-            }`}>
+                isMisleading ? 'text-amber-700 dark:text-amber-400' : 'text-slate-900 dark:text-slate-300'
+              }`}>
               {isFalse ? 'Độ tin cậy rất thấp' :
-               isTrue ? 'Độ tin cậy cao' :
-               isMisleading ? 'Độ tin cậy yếu' : 'Chưa đủ dữ liệu'}
+                isTrue ? 'Độ tin cậy cao' :
+                  isMisleading ? 'Độ tin cậy yếu' : 'Chưa đủ dữ liệu'}
             </div>
             <div className="text-[10px] text-slate-600 dark:text-slate-400 leading-normal font-medium">
-              {isFalse 
+              {isFalse
                 ? 'Thông tin sai sự thật / Bị bác bỏ bởi các nguồn đối chứng.'
-                : isTrue 
-                ? 'Đã được nhiều nguồn uy tín và chính thống xác thực.'
-                : isMisleading 
-                ? 'Thông tin gây hiểu lầm hoặc sai lệch ngữ cảnh.'
-                : 'Chưa đủ nguồn web độc lập để xác minh.'}
+                : isTrue
+                  ? 'Đã được nhiều nguồn uy tín và chính thống xác thực.'
+                  : isMisleading
+                    ? 'Thông tin gây hiểu lầm hoặc sai lệch ngữ cảnh.'
+                    : 'Chưa đủ nguồn web độc lập để xác minh.'}
             </div>
             {result.confidence && (
               <div className="text-[9px] font-mono font-bold text-blue-700 dark:text-cyan-400/90 pt-0.5">
@@ -269,11 +265,10 @@ const FactCheckResultView: React.FC<FactCheckResultViewProps> = ({ result, scrol
               <LinkIcon className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
               Đường dẫn nguồn người dùng đính kèm:
             </span>
-            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border border-slate-900 shadow-[1px_1px_0_0_#0f172a] ${
-              result.urlContextAnalysis.accessible 
-                ? 'bg-emerald-100 text-emerald-950 dark:bg-emerald-500/20 dark:text-emerald-300'
-                : 'bg-rose-100 text-rose-950 dark:bg-rose-500/20 dark:text-rose-300'
-            }`}>
+            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border border-slate-900 shadow-[1px_1px_0_0_#0f172a] ${result.urlContextAnalysis.accessible
+              ? 'bg-emerald-100 text-emerald-950 dark:bg-emerald-500/20 dark:text-emerald-300'
+              : 'bg-rose-100 text-rose-950 dark:bg-rose-500/20 dark:text-rose-300'
+              }`}>
               {result.urlContextAnalysis.accessible ? '✓ Đã đọc & phân tích' : '✕ Không thể truy cập'}
             </span>
           </div>
@@ -374,7 +369,7 @@ const FactCheckResultView: React.FC<FactCheckResultViewProps> = ({ result, scrol
             <p className="text-xs text-slate-500 italic">Đang tổng hợp bằng chứng từ mạng Internet...</p>
           ) : (
             keyEvidence.map((ev, idx) => (
-              <div 
+              <div
                 key={idx}
                 className="p-3.5 rounded-xl bg-mint-50/50 dark:bg-slate-900/70 border-2 border-slate-900 text-xs text-slate-800 dark:text-slate-200 flex items-start gap-2.5 leading-relaxed font-medium shadow-[2px_2px_0_0_#0f172a]"
               >
@@ -430,14 +425,14 @@ const FactCheckResultView: React.FC<FactCheckResultViewProps> = ({ result, scrol
                 typeof rawRel === 'number'
                   ? rawRel
                   : rawRel === 'high'
-                  ? 92
-                  : rawRel === 'medium'
-                  ? 72
-                  : rawRel === 'low'
-                  ? 40
-                  : tierMeta.isOfficial
-                  ? 92
-                  : 70;
+                    ? 92
+                    : rawRel === 'medium'
+                      ? 72
+                      : rawRel === 'low'
+                        ? 40
+                        : tierMeta.isOfficial
+                          ? 92
+                          : 70;
               const reliabilityScore = Math.max(25, Math.min(100, numericRel));
               return (
                 <div
@@ -461,13 +456,12 @@ const FactCheckResultView: React.FC<FactCheckResultViewProps> = ({ result, scrol
                       <span>Độ uy tín nguồn:</span>
                       <div className="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${
-                            reliabilityScore >= 85
-                              ? 'bg-emerald-500'
-                              : reliabilityScore >= 65
+                          className={`h-full rounded-full ${reliabilityScore >= 85
+                            ? 'bg-emerald-500'
+                            : reliabilityScore >= 65
                               ? 'bg-blue-500'
                               : 'bg-amber-500'
-                          }`}
+                            }`}
                           style={{ width: `${reliabilityScore}%` }}
                         />
                       </div>
@@ -692,10 +686,10 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate, initialClai
         },
         uploadedImage
           ? {
-              base64: uploadedImage.base64,
-              mimeType: uploadedImage.mimeType,
-              fileName: uploadedImage.fileName
-            }
+            base64: uploadedImage.base64,
+            mimeType: uploadedImage.mimeType,
+            fileName: uploadedImage.fileName
+          }
           : undefined
       );
       setResult(res);
@@ -814,7 +808,7 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate, initialClai
 
   return (
     <div className="space-y-6 pb-20 md:pb-8">
-      
+
       {/* Header Banner */}
       <section className="bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] rounded-3xl p-6 relative overflow-hidden text-slate-900 dark:text-slate-100">
         <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-bl from-blue-500/10 via-cyan-500/10 to-transparent rounded-full blur-3xl pointer-events-none" />
@@ -865,11 +859,10 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate, initialClai
                 type="button"
                 onClick={() => setInputMode(mode.id as any)}
                 aria-pressed={isSelected}
-                className={`min-h-[44px] flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-black whitespace-nowrap transition-all duration-200 ease-in-out border-2 cursor-pointer ${
-                  isSelected
-                    ? 'bg-blue-600 text-white border-slate-900 shadow-[2px_2px_0_0_#0f172a]'
-                    : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-900 dark:border-slate-700 hover:bg-mint-100 dark:hover:bg-slate-800'
-                }`}
+                className={`min-h-[44px] flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-black whitespace-nowrap transition-all duration-200 ease-in-out border-2 cursor-pointer ${isSelected
+                  ? 'bg-blue-600 text-white border-slate-900 shadow-[2px_2px_0_0_#0f172a]'
+                  : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-900 dark:border-slate-700 hover:bg-mint-100 dark:hover:bg-slate-800'
+                  }`}
               >
                 <Icon className="w-4 h-4" />
                 <span>{mode.label}</span>
@@ -882,7 +875,7 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate, initialClai
 
       {/* Main Fact-Check Input Card */}
       <section className="bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] rounded-3xl p-5 md:p-6 space-y-4">
-        
+
         {/* Presets Chips */}
         <div className="space-y-1.5">
           <span className="text-[11px] font-black text-slate-800 dark:text-slate-400 uppercase tracking-wider">
@@ -978,11 +971,10 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate, initialClai
                 }}
                 onDragLeave={() => setIsDraggingImage(false)}
                 onDrop={handleDropImage}
-                className={`p-6 rounded-2xl border-2 border-dashed transition-all duration-200 ease-in-out cursor-pointer flex flex-col items-center justify-center text-center gap-3 ${
-                  isDraggingImage
-                    ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-600 scale-[1.01] shadow-[4px_4px_0_0_#0f172a]'
-                    : 'bg-mint-50/50 dark:bg-slate-950/60 border-slate-900 dark:border-slate-600 hover:bg-mint-100/70 dark:hover:bg-slate-900 shadow-[2px_2px_0_0_#0f172a]'
-                }`}
+                className={`p-6 rounded-2xl border-2 border-dashed transition-all duration-200 ease-in-out cursor-pointer flex flex-col items-center justify-center text-center gap-3 ${isDraggingImage
+                  ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-600 scale-[1.01] shadow-[4px_4px_0_0_#0f172a]'
+                  : 'bg-mint-50/50 dark:bg-slate-950/60 border-slate-900 dark:border-slate-600 hover:bg-mint-100/70 dark:hover:bg-slate-900 shadow-[2px_2px_0_0_#0f172a]'
+                  }`}
               >
                 <div className="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-indigo-950/70 border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a] flex items-center justify-center text-blue-700 dark:text-cyan-400">
                   {isUploadingImage ? (
@@ -1193,7 +1185,7 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate, initialClai
       {isSettingsOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md motion-modal-backdrop">
           <div className="w-full max-w-lg bg-white dark:bg-slate-900 border-2 border-slate-900 rounded-3xl p-6 shadow-[6px_6px_0_0_#0f172a] relative text-slate-900 dark:text-slate-100 space-y-5 motion-modal-panel">
-            
+
             <div className="flex items-start justify-between pb-3 border-b-2 border-slate-900">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 rounded-2xl bg-blue-100 dark:bg-indigo-500/20 text-blue-700 dark:text-cyan-300 border-2 border-slate-900 shadow-[2px_2px_0_0_#0f172a]">
@@ -1264,13 +1256,12 @@ export const FactCheckPage: React.FC<Props> = ({ user, onUserUpdate, initialClai
 
             {/* Test Status feedback */}
             {testState.message && (
-              <div className={`p-3 rounded-xl border-2 border-slate-900 text-xs leading-relaxed font-bold shadow-[2px_2px_0_0_#0f172a] ${
-                testState.success 
-                  ? 'bg-emerald-100 text-emerald-950' 
-                  : testState.success === false
+              <div className={`p-3 rounded-xl border-2 border-slate-900 text-xs leading-relaxed font-bold shadow-[2px_2px_0_0_#0f172a] ${testState.success
+                ? 'bg-emerald-100 text-emerald-950'
+                : testState.success === false
                   ? 'bg-rose-100 text-rose-950'
                   : 'bg-blue-100 text-blue-950'
-              }`}>
+                }`}>
                 {testState.message}
               </div>
             )}
