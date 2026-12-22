@@ -131,16 +131,22 @@ export interface AiVerificationResult {
 const OFFICIAL_GOV_DOMAINS = [
   'chinhphu.vn', 'moet.gov.vn', 'moh.gov.vn', 'quochoi.vn', 'baochinhphu.vn',
   'tingia.gov.vn', 'mic.gov.vn', 'bocongan.gov.vn', 'gov.vn', 'mof.gov.vn',
-  'mpi.gov.vn', 'mofa.gov.vn', 'cand.com.vn', 'stp.hochiminhcity.gov.vn',
-  'bộtư pháp.gov.vn', 'vanban.chinhphu.vn', 'thuvienphapluat.vn'
+  'mpi.gov.vn', 'mofa.gov.vn', 'sbv.gov.vn', 'nchmf.gov.vn', 'cand.com.vn',
+  'stp.hochiminhcity.gov.vn', 'vanban.chinhphu.vn', 'thuvienphapluat.vn',
+  'vnanet.vn', 'vietnamplus.vn', 'vov.vn', 'vtv.vn', 'nhandan.vn', 'qdnd.vn'
 ];
 
 const MAJOR_NEWS_DOMAINS = [
-  'tuoitre.vn', 'vnexpress.net', 'thanhnien.vn', 'vietnamnet.vn', 'vtv.vn',
-  'nhandan.vn', 'qdnd.vn', 'laodong.vn', 'tienphong.vn', 'dantri.com.vn',
-  'nguoiduatin.vn', 'baomoi.com', 'zingnews.vn', 'kenh14.vn', 'soha.vn',
+  'tuoitre.vn', 'vnexpress.net', 'thanhnien.vn', 'vietnamnet.vn',
+  'laodong.vn', 'tienphong.vn', 'dantri.com.vn', 'nld.com.vn', 'sggp.org.vn',
+  'hanoimoi.vn', 'nguoiduatin.vn', 'baomoi.com', 'zingnews.vn', 'soha.vn',
   'reuters.com', 'apnews.com', 'bbc.com', 'bbc.co.uk', 'afp.com',
   'bloomberg.com', 'theguardian.com', 'nytimes.com', 'washingtonpost.com'
+];
+
+const OFFICIAL_ORG_DOMAINS = [
+  'who.int', 'unesco.org', 'un.org', 'unicef.org', 'cdc.gov', 'nasa.gov',
+  'worldbank.org', 'imf.org', 'nature.com', 'sciencedirect.com', 'nih.gov'
 ];
 
 // --- UTILITY FUNCTIONS ---
@@ -232,16 +238,60 @@ function extractDomain(urlStr: string): string {
   } catch { return ''; }
 }
 
-function classifySourceType(urlStr: string, domain?: string): SourceType {
+function classifySourceType(urlStr: string, domain?: string, titleHint?: string): SourceType {
   const host = (domain || extractDomain(urlStr)).toLowerCase();
-  if (OFFICIAL_GOV_DOMAINS.some(d => host.endsWith(d) || host.includes(d))) return 'GOVERNMENT';
-  if (host.includes('.edu') || host.includes('ac.vn') || host.includes('university')) return 'ACADEMIC';
-  if (MAJOR_NEWS_DOMAINS.some(d => host.includes(d))) return 'MAJOR_NEWS';
-  if (host.includes('who.int') || host.includes('unesco.org') || host.includes('un.org') || host.includes('unicef.org')) return 'ESTABLISHED_ORGANIZATION';
-  if (host.includes('wikipedia.org') || host.includes('britannica.com')) return 'REFERENCE';
-  if (host.includes('facebook.com') || host.includes('tiktok.com') || host.includes('x.com') || host.includes('twitter.com') || host.includes('zalo.me')) return 'SOCIAL_MEDIA';
-  if (host.includes('blog') || host.includes('wordpress') || host.includes('medium.com') || host.includes('blogspot')) return 'BLOG';
+  const hint = (titleHint || '').toLowerCase();
+  const combined = `${host} ${hint}`;
+  if (OFFICIAL_GOV_DOMAINS.some(d => combined.includes(d))) return 'GOVERNMENT';
+  if (combined.includes('.edu') || combined.includes('ac.vn') || combined.includes('university')) return 'ACADEMIC';
+  if (MAJOR_NEWS_DOMAINS.some(d => combined.includes(d))) return 'MAJOR_NEWS';
+  if (OFFICIAL_ORG_DOMAINS.some(d => combined.includes(d))) return 'ESTABLISHED_ORGANIZATION';
+  if (combined.includes('wikipedia.org') || combined.includes('britannica.com')) return 'REFERENCE';
+  if (combined.includes('facebook.com') || combined.includes('tiktok.com') || combined.includes('x.com') || combined.includes('twitter.com') || combined.includes('zalo.me') || combined.includes('threads.net')) return 'SOCIAL_MEDIA';
+  if (combined.includes('blog') || combined.includes('wordpress') || combined.includes('medium.com') || combined.includes('blogspot')) return 'BLOG';
   return 'UNKNOWN';
+}
+
+function getSourceAuthorityRank(sourceType: SourceType): number {
+  switch (sourceType) {
+    case 'GOVERNMENT':
+    case 'OFFICIAL':
+      return 6;
+    case 'ESTABLISHED_ORGANIZATION':
+    case 'ACADEMIC':
+      return 5;
+    case 'MAJOR_NEWS':
+      return 4;
+    case 'REFERENCE':
+      return 3;
+    case 'UNKNOWN':
+      return 2;
+    case 'BLOG':
+    case 'SOCIAL_MEDIA':
+      return 1;
+    default:
+      return 1;
+  }
+}
+
+function getDefaultSourceReliability(sourceType: SourceType): number {
+  switch (sourceType) {
+    case 'GOVERNMENT':
+    case 'OFFICIAL':
+      return 97;
+    case 'ESTABLISHED_ORGANIZATION':
+    case 'ACADEMIC':
+      return 94;
+    case 'MAJOR_NEWS':
+      return 90;
+    case 'REFERENCE':
+      return 82;
+    case 'BLOG':
+    case 'SOCIAL_MEDIA':
+      return 38;
+    default:
+      return 68;
+  }
 }
 
 function calculateScore(verdict: FactCheckVerdict, sources: EvaluatedSource[], hasUrl: boolean): number {
@@ -481,26 +531,24 @@ Tạo TỐI THIỂU 3 từ khóa tìm kiếm khác nhau. Mỗi từ khóa phải
 Ví dụ tốt: "Nghị định 283/2026/NĐ-CP lao động", "thủ đô Việt Nam Hà Nội"
 Ví dụ xấu: "có phải là thật khi người ta nói rằng..."
 
-BƯỚC 3 - TÌM KIẾM GOOGLE (Quan trọng nhất):
-SỬ DỤNG GOOGLE SEARCH GROUNDING để tìm kiếm. Ưu tiên:
-- Tài liệu chính thức: vanban.chinhphu.vn, thuvienphapluat.vn, các cổng .gov.vn
-- Báo chính thống: VnExpress, Tuổi Trẻ, Thanh Niên, Dân Trí, VTV, Tiền Phong, Nhân Dân
-- Tổ chức quốc tế uy tín: who.int, un.org, reuters.com, apnews.com
-BẮT BUỘC: Mọi nguồn tìm được qua Google Search PHẢI được đưa vào mảng "sources" kèm URL thực tế.
+BƯỚC 3 - TÌM KIẾM GOOGLE THỜI GIAN THỰC & ĐỐI CHIẾU NGUỒN CHÍNH THỐNG (Quan trọng nhất):
+BẮT BUỘC SỬ DỤNG GOOGLE SEARCH GROUNDING ĐỂ CẬP NHẬT THÔNG TIN MỚI NHẤT ĐẾN NGÀY ${currentDateFull} VÀ ĐỐI CHIẾU CHÉO QUA CÁC NGUỒN CHÍNH THỐNG:
+- Tầng 1 (Ưu tiên cao nhất — Cơ quan Nhà nước & Trung tâm xử lý tin giả): chinhphu.vn, baochinhphu.vn, tingia.gov.vn, moet.gov.vn, moh.gov.vn, bocongan.gov.vn, sbv.gov.vn, nchmf.gov.vn, vnanet.vn, vtv.vn, vov.vn, nhandan.vn, thuvienphapluat.vn, các cổng .gov.vn.
+- Tầng 2 (Báo chí chính thống & Tổ chức quốc tế uy tín): VnExpress, Tuổi Trẻ, Thanh Niên, Dân Trí, VietnamNet, Lao Động, Tiền Phong, Reuters, AP News, BBC, AFP, WHO, UNESCO, UNICEF, CDC, NASA.
+- BẮT BUỘC: Luôn tìm ít nhất 2 nguồn độc lập để đối chiếu. Mọi nguồn tìm được qua Google Search PHẢI đưa vào mảng "sources" kèm URL thực tế và phân loại rõ `supportsClaim` / `contradictsClaim`.
 
-BƯỚC 4 - ĐÁNH GIÁ BẰNG CHỨNG:
+BƯỚC 4 - ĐÁNH GIÁ BẰNG CHỨNG & PHÁT HIỆN MÂU THUẪN:
 Phân loại mỗi bằng chứng thành:
-- "supporting": Ủng hộ claim
-- "refuting": Phản bác claim
-- "contextual": Cung cấp ngữ cảnh quan trọng
-Xác định mâu thuẫn giữa các nguồn.
+- "supporting": Ủng hộ claim (nêu rõ nguồn chính thống nào xác nhận)
+- "refuting": Phản bác claim (nêu rõ nguồn chính thống nào bác bỏ/đính chính)
+- "contextual": Cung cấp ngữ cảnh thời gian, số liệu cập nhật mới nhất
+Xác định mâu thuẫn giữa các nguồn hoặc giữa tin đồn mạng xã hội với thông báo chính thức.
 
-BƯỚC 5 - KẾT LUẬN (CHỈ 4 NHÃN):
-- "TRUE": Có bằng chứng đáng tin cậy ủng hộ. (Lưu ý: Nếu claim là "báo đưa tin về X" và thực tế các báo lớn đã đăng → claim là ĐÚNG vì việc đưa tin là có thật)
-- "FALSE": Có bằng chứng đáng tin cậy phản bác rõ ràng.
-- "MISLEADING": Có phần đúng nhưng bỏ qua ngữ cảnh quan trọng, hoặc diễn giải sai bản chất.
-- "INSUFFICIENT_EVIDENCE": Chưa đủ nguồn độc lập xác minh. QUAN TRỌNG: Nếu là vụ việc đang diễn tiến (cơ quan điều tra chưa có kết luận), PHẢI đưa các bài báo đã có vào "sources" và giải thích đây là thông tin đang phát triển.
-→ KHÔNG dùng "INSUFFICIENT_EVIDENCE" chỉ vì claim liên quan đến sự kiện mới - phải tìm kiếm thực sự trước.
+BƯỚC 5 - KẾT LUẬN CHẶT CHẼ (CHỈ 4 NHÃN):
+- "TRUE": CHỈ kết luận TRUE khi có nguồn chính thống (Cơ quan Nhà nước, Báo chí lớn, Tổ chức khoa học/quốc tế) xác nhận rõ ràng, khớp thời điểm hiện tại.
+- "FALSE": Khi nguồn chính thống, cơ quan chức năng (như tingia.gov.vn, bộ ngành, báo chính thống) hoặc bằng chứng khoa học/lịch sử bác bỏ rõ ràng, hoặc có dấu hiệu lừa đảo/cắt ghép rõ rệt.
+- "MISLEADING": Có chứa một phần sự thật nhưng thổi phồng, cắt ghép ngữ cảnh, dùng số liệu/tin cũ gán cho hiện tại, hoặc diễn giải sai bản chất.
+- "INSUFFICIENT_EVIDENCE": Khi tìm kiếm thời gian thực KHÔNG thấy nguồn chính thống nào xác nhận hay bác bỏ (chỉ có tin đồn mạng xã hội/blog chưa kiểm chứng), hoặc sự việc quá mới đang chờ kết luận cơ quan chức năng. KHÔNG ĐƯỢC ĐOÁN MÒ!
 
 BƯỚC 6 - PHÂN BIỆT DỮ KIỆN vs SUY LUẬN:
 Trong "factAnswer" và "explanation", phải ghi rõ điều nào đã được xác minh bởi nguồn, điều nào là suy luận của AI.
@@ -699,19 +747,22 @@ BẮT BUỘC TRẢ VỀ 1 ĐỐI TƯỢNG JSON HỢP LỆ DUY NHẤT (KHÔNG có
       .map((chunk: any, idx: number) => {
         const uri = chunk?.web?.uri || '';
         const title = chunk?.web?.title || 'Nguồn tìm thấy qua Google';
-        const domain = extractDomain(uri);
+        const rawDomain = extractDomain(uri);
+        const isRedirectProxy = rawDomain.includes('vertexaisearch.cloud.google.com') || rawDomain.includes('google.com');
+        const displayDomain = isRedirectProxy && title.includes('.') ? title.trim() : rawDomain;
+        const sourceType = classifySourceType(uri, displayDomain, title);
         if (!uri || !uri.startsWith('http')) return null;
         return {
           title,
           url: uri,
-          domain,
-          publisher: domain,
-          sourceType: classifySourceType(uri, domain),
-          relevance: 88,
-          reliability: domain.endsWith('.gov.vn') ? 97 : (MAJOR_NEWS_DOMAINS.some(d => domain.includes(d)) ? 90 : 75),
+          domain: displayDomain,
+          publisher: displayDomain,
+          sourceType,
+          relevance: 90,
+          reliability: getDefaultSourceReliability(sourceType),
           supportsClaim: false,
           contradictsClaim: false,
-          summary: `Nguồn được tìm thấy qua Google Search khi kiểm chứng claim này.`,
+          summary: `Nguồn thực tế được truy xuất trực tiếp qua Google Search Grounding (${timestampStr}).`,
           snippet: snippetByChunkIndex.get(idx) || ''
         } as EvaluatedSource;
       })
@@ -805,19 +856,39 @@ BẮT BUỘC TRẢ VỀ 1 ĐỐI TƯỢNG JSON HỢP LỆ DUY NHẤT (KHÔNG có
       }
     }
 
-    const finalSources = Array.from(combinedMap.values());
+    // Sắp xếp nguồn theo thứ bậc uy tín chính thống (Cơ quan Nhà nước -> Tổ chức/Học thuật -> Báo chí lớn -> Tham chiếu -> Mạng xã hội)
+    const finalSources = Array.from(combinedMap.values()).sort((a, b) => {
+      const rankDiff = getSourceAuthorityRank(b.sourceType) - getSourceAuthorityRank(a.sourceType);
+      if (rankDiff !== 0) return rankDiff;
+      return (b.reliability || 0) - (a.reliability || 0);
+    });
 
-    // If no sources at all and AI found nothing, force INSUFFICIENT_EVIDENCE
-    if (finalSources.length === 0 && groundingChunks.length === 0 && verdict !== 'FALSE') {
-      if (verdict !== 'INSUFFICIENT_EVIDENCE') {
-        parsed.limitations = [...(parsed.limitations || []), 'Không thu thập được nguồn web độc lập xác minh qua Google Search Grounding.'];
-        if (verdict === 'TRUE' && !parsed.explanation?.includes('kiến thức')) {
+    const authoritativeSourcesCount = finalSources.filter(s =>
+      ['GOVERNMENT', 'OFFICIAL', 'MAJOR_NEWS', 'ESTABLISHED_ORGANIZATION', 'ACADEMIC'].includes(s.sourceType)
+    ).length;
+
+    const looksTimeSensitive = /(hôm nay|hiện nay|hiện tại|mới nhất|vừa mới|sáng nay|tối nay|tuần này|tháng này|2026|2027|giá vàng|thời tiết|kết quả|tỉ số)/i.test(sanitizedClaim);
+
+    // Chốt chặn chống AI đoán mò: nếu hoàn toàn không có nguồn web khi kiểm chứng tin thời sự mới -> buộc về INSUFFICIENT_EVIDENCE
+    if (finalSources.length === 0 && groundingChunks.length === 0) {
+      if (looksTimeSensitive && verdict !== 'INSUFFICIENT_EVIDENCE') {
+        verdict = 'INSUFFICIENT_EVIDENCE';
+        parsed.limitations = [
+          ...(parsed.limitations || []),
+          'Thông tin mang tính thời sự/cập nhật mới nhưng chưa truy xuất được nguồn báo chí chính thống tại thời điểm kiểm tra.'
+        ];
+      } else if (verdict === 'TRUE') {
+        parsed.limitations = [
+          ...(parsed.limitations || []),
+          'Không thu thập được nguồn web độc lập xác minh qua Google Search Grounding.'
+        ];
+        if (!parsed.explanation?.toLowerCase().includes('kiến thức')) {
           verdict = 'INSUFFICIENT_EVIDENCE';
         }
       }
     }
 
-    pipelineLog.push(`[6/7] Tổng hợp ${finalSources.length} nguồn, verdict: ${verdict}`);
+    pipelineLog.push(`[6/7] Tổng hợp ${finalSources.length} nguồn (${authoritativeSourcesCount} nguồn chính thống), verdict: ${verdict}`);
 
     // Build key evidence with citation indices
     const rawKeyEvidence: any[] = Array.isArray(parsed.keyEvidence) ? parsed.keyEvidence : [];

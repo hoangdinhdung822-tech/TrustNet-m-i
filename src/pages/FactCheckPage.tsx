@@ -38,6 +38,50 @@ interface FactCheckResultViewProps {
   scrollToSource: (index: number) => void;
 }
 
+const getSourceTierMeta = (sourceType?: string) => {
+  switch (sourceType) {
+    case 'GOVERNMENT':
+    case 'OFFICIAL':
+      return {
+        label: '🏛️ Cơ quan Nhà nước',
+        badgeClass: 'bg-emerald-100 text-emerald-950 dark:bg-emerald-500/20 dark:text-emerald-300 border-emerald-700/50',
+        isOfficial: true
+      };
+    case 'ESTABLISHED_ORGANIZATION':
+    case 'ACADEMIC':
+      return {
+        label: '🎓 Tổ chức / Học thuật',
+        badgeClass: 'bg-indigo-100 text-indigo-950 dark:bg-indigo-500/20 dark:text-indigo-300 border-indigo-700/50',
+        isOfficial: true
+      };
+    case 'MAJOR_NEWS':
+      return {
+        label: '📰 Báo chí chính thống',
+        badgeClass: 'bg-blue-100 text-blue-950 dark:bg-cyan-500/20 dark:text-cyan-300 border-blue-700/50',
+        isOfficial: true
+      };
+    case 'REFERENCE':
+      return {
+        label: '📚 Tài liệu tham chiếu',
+        badgeClass: 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-300 border-slate-500/50',
+        isOfficial: false
+      };
+    case 'SOCIAL_MEDIA':
+    case 'BLOG':
+      return {
+        label: '⚠️ Mạng xã hội / Blog',
+        badgeClass: 'bg-amber-100 text-amber-950 dark:bg-amber-500/20 dark:text-amber-300 border-amber-700/50',
+        isOfficial: false
+      };
+    default:
+      return {
+        label: '🌐 Nguồn Web độc lập',
+        badgeClass: 'bg-mint-100 text-slate-900 dark:bg-slate-800 dark:text-slate-300 border-slate-500/50',
+        isOfficial: false
+      };
+  }
+};
+
 const FactCheckResultView: React.FC<FactCheckResultViewProps> = ({ result, scrollToSource }) => {
   const isFalse = result.verdict === 'FALSE' || result.status === 'debunked' || result.directVerdict === 'SAI';
   const isTrue = result.verdict === 'TRUE' || result.status === 'verified' || result.directVerdict === 'ĐÚNG';
@@ -56,6 +100,19 @@ const FactCheckResultView: React.FC<FactCheckResultViewProps> = ({ result, scrol
   const limitations = result.limitations ?? result.unverifiedPoints ?? [];
   const searchQueries = result.searchQueries ?? result.googleSearchQueries ?? [];
   const sources = result.sources ?? [];
+
+  const officialSourcesCount = sources.filter(s => getSourceTierMeta(s.sourceType).isOfficial).length;
+  const supportingCount = Math.max(
+    result.supportingEvidence?.length || 0,
+    keyEvidence.filter((e: any) => e.type === 'supporting').length,
+    sources.filter(s => s.supportsClaim).length
+  );
+  const refutingCount = Math.max(
+    result.refutingEvidence?.length || 0,
+    keyEvidence.filter((e: any) => e.type === 'refuting').length,
+    sources.filter(s => s.contradictsClaim).length
+  );
+  const isLiveSearchVerified = Boolean((result as any).groundingSearchUsed || result.isGoogleSearchVerified);
 
   return (
     <section className="bg-white dark:bg-slate-900 border-2 border-slate-900 shadow-[6px_6px_0_0_#0f172a] rounded-3xl p-6 md:p-8 space-y-7 animate-in zoom-in-95 duration-200 text-slate-900 dark:text-slate-100">
@@ -82,9 +139,17 @@ const FactCheckResultView: React.FC<FactCheckResultViewProps> = ({ result, scrol
             )}
           </div>
 
-          {/* [VERDICT BADGE] */}
-          <div className="flex items-center gap-3 pt-1">
+          {/* [VERDICT BADGE] + Live Grounding Pill */}
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <AiStatusBadge verdict={result.verdict} size="lg" showScore={false} />
+            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black border border-slate-900 shadow-[1px_1px_0_0_#0f172a] ${
+              isLiveSearchVerified
+                ? 'bg-emerald-100 text-emerald-950 dark:bg-emerald-500/20 dark:text-emerald-300'
+                : 'bg-amber-100 text-amber-950 dark:bg-amber-500/20 dark:text-amber-300'
+            }`}>
+              <span className={`w-2 h-2 rounded-full ${isLiveSearchVerified ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
+              {isLiveSearchVerified ? 'Đã đối chiếu trực tiếp Google Search' : 'Phân tích AI tổng hợp'}
+            </span>
           </div>
         </div>
 
@@ -135,6 +200,45 @@ const FactCheckResultView: React.FC<FactCheckResultViewProps> = ({ result, scrol
               </div>
             )}
           </div>
+        </div>
+      </div>
+
+      {/* Ma trận đối chiếu nguồn chính thống (Official Cross-Check Matrix) */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="p-4 rounded-2xl bg-blue-50/80 dark:bg-slate-950/80 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] flex items-center justify-between gap-3">
+          <div>
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400 block">
+              Nguồn chính thống / Báo lớn
+            </span>
+            <span className="text-xl font-black font-mono text-blue-700 dark:text-cyan-400">
+              {officialSourcesCount} <span className="text-xs font-sans font-bold text-slate-600 dark:text-slate-400">/ {sources.length} nguồn</span>
+            </span>
+          </div>
+          <span className="text-2xl">🏛️</span>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-emerald-50/80 dark:bg-slate-950/80 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] flex items-center justify-between gap-3">
+          <div>
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400 block">
+              Bằng chứng xác thực
+            </span>
+            <span className="text-xl font-black font-mono text-emerald-700 dark:text-emerald-400">
+              {supportingCount} <span className="text-xs font-sans font-bold text-slate-600 dark:text-slate-400">điểm ủng hộ</span>
+            </span>
+          </div>
+          <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 shrink-0" />
+        </div>
+
+        <div className="p-4 rounded-2xl bg-rose-50/80 dark:bg-slate-950/80 border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] flex items-center justify-between gap-3">
+          <div>
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400 block">
+              Bằng chứng phản bác
+            </span>
+            <span className="text-xl font-black font-mono text-rose-700 dark:text-rose-400">
+              {refutingCount} <span className="text-xs font-sans font-bold text-slate-600 dark:text-slate-400">điểm bác bỏ</span>
+            </span>
+          </div>
+          <XCircle className="w-6 h-6 text-rose-600 dark:text-rose-400 shrink-0" />
         </div>
       </div>
 
@@ -320,6 +424,21 @@ const FactCheckResultView: React.FC<FactCheckResultViewProps> = ({ result, scrol
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {sources.map((source, idx) => {
               const citationIndex = idx + 1;
+              const tierMeta = getSourceTierMeta(source.sourceType);
+              const rawRel = source.reliability;
+              const numericRel =
+                typeof rawRel === 'number'
+                  ? rawRel
+                  : rawRel === 'high'
+                  ? 92
+                  : rawRel === 'medium'
+                  ? 72
+                  : rawRel === 'low'
+                  ? 40
+                  : tierMeta.isOfficial
+                  ? 92
+                  : 70;
+              const reliabilityScore = Math.max(25, Math.min(100, numericRel));
               return (
                 <div
                   id={`source-card-${citationIndex}`}
@@ -327,14 +446,32 @@ const FactCheckResultView: React.FC<FactCheckResultViewProps> = ({ result, scrol
                   className="p-4 rounded-2xl bg-white dark:bg-slate-950/80 border-2 border-slate-900 hover:-translate-y-0.5 transition-all flex flex-col justify-between space-y-3 group shadow-[3px_3px_0_0_#0f172a]"
                 >
                   <div className="space-y-2">
-                    {/* Source Header: Citation Index + SourceType Badge */}
-                    <div className="flex items-center justify-between gap-2">
+                    {/* Source Header: Citation Index + Vietnamese Authority Tier Badge */}
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
                       <span className="px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-900 dark:bg-indigo-500/20 dark:text-indigo-300 border border-slate-900 font-mono font-black text-xs shadow-[1px_1px_0_0_#0f172a]">
                         [{citationIndex}]
                       </span>
-                      <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-mint-100 dark:bg-slate-900 border border-slate-900 text-slate-900 dark:text-cyan-300">
-                        {source.sourceType || 'UNKNOWN'}
+                      <span className={`text-[10px] font-black tracking-wide px-2.5 py-0.5 rounded-full border ${tierMeta.badgeClass}`}>
+                        {tierMeta.label}
                       </span>
+                    </div>
+
+                    {/* Source Reliability Meter */}
+                    <div className="flex items-center gap-2 text-[10px] font-bold text-slate-600 dark:text-slate-400">
+                      <span>Độ uy tín nguồn:</span>
+                      <div className="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${
+                            reliabilityScore >= 85
+                              ? 'bg-emerald-500'
+                              : reliabilityScore >= 65
+                              ? 'bg-blue-500'
+                              : 'bg-amber-500'
+                          }`}
+                          style={{ width: `${reliabilityScore}%` }}
+                        />
+                      </div>
+                      <span className="font-mono font-black text-slate-900 dark:text-slate-200">{reliabilityScore}%</span>
                     </div>
 
                     {/* Title */}
