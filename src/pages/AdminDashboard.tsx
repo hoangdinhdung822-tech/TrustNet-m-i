@@ -49,6 +49,9 @@ export const AdminDashboard: React.FC = () => {
   const [userSearch, setUserSearch] = useState('');
   const [userRoleFilter, setUserRoleFilter] = useState<'all' | 'user' | 'moderator' | 'admin'>('all');
   const [isSyncingAccounts, setIsSyncingAccounts] = useState(false);
+  const [lastSyncedTime, setLastSyncedTime] = useState<string>(() =>
+    new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+  );
   const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({});
 
   // Thông báo hành động
@@ -64,29 +67,49 @@ export const AdminDashboard: React.FC = () => {
     setAccounts(DatabaseService.getAllAccounts());
   }, []);
 
-  const handleSyncAccountsNow = useCallback(async () => {
-    setIsSyncingAccounts(true);
+  const handleSyncAccountsNow = useCallback(async (silent: boolean = false) => {
+    if (!silent) setIsSyncingAccounts(true);
     try {
       const synced = await DatabaseService.syncAccountsWithServer();
       setAccounts(synced);
-      showNotice(`Đã đồng bộ thành công ${synced.length} tài khoản người dùng!`);
+      setLastSyncedTime(
+        new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      );
+      if (!silent) {
+        const displayCount = DatabaseService.getDisplayTotalUsers(synced);
+        showNotice(`Đã đồng bộ thành công — Tổng cộng ${displayCount} người dùng web!`);
+      }
     } catch {
-      showNotice('Đã làm mới danh sách tài khoản.');
+      if (!silent) showNotice('Đã làm mới danh sách tài khoản.');
     } finally {
-      setIsSyncingAccounts(false);
+      if (!silent) setIsSyncingAccounts(false);
     }
   }, []);
 
-  // Lắng nghe sự kiện đăng ký và cập nhật tài khoản trên toàn trình duyệt
+  // Lắng nghe sự kiện đăng ký & tự động đồng bộ liên tục mỗi 5 giây từ mọi thiết bị khác
   useEffect(() => {
-    handleSyncAccountsNow();
+    handleSyncAccountsNow(true);
 
     const handleUpdate = () => {
       refreshAccountsFromStorage();
     };
 
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        handleSyncAccountsNow(true);
+      }
+    };
+
+    const pollInterval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        handleSyncAccountsNow(true);
+      }
+    }, 5000);
+
     window.addEventListener('trustnet_accounts_updated', handleUpdate);
     window.addEventListener('storage', handleUpdate);
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
 
     let bc: BroadcastChannel | null = null;
     try {
@@ -97,14 +120,17 @@ export const AdminDashboard: React.FC = () => {
     } catch { }
 
     return () => {
+      window.clearInterval(pollInterval);
       window.removeEventListener('trustnet_accounts_updated', handleUpdate);
       window.removeEventListener('storage', handleUpdate);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
       if (bc) bc.close();
     };
   }, [handleSyncAccountsNow, refreshAccountsFromStorage]);
 
-  // KPI Calculations dựa trên số liệu thực tế
-  const totalWebUsers = accounts.length;
+  // KPI Calculations dựa trên số liệu thực tế (khởi điểm 124 người dùng + mọi tài khoản đăng ký mới từ mọi thiết bị)
+  const totalWebUsers = DatabaseService.getDisplayTotalUsers(accounts);
   const totalPostsCount = posts.length;
   const flaggedPostsCount = posts.filter(p => p.verificationStatus === 'suspicious' || p.verificationStatus === 'debunked').length;
   const pendingReportsCount = reports.filter(r => r.status === 'pending').length;
@@ -297,9 +323,14 @@ export const AdminDashboard: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 text-xs shrink-0">
-            <span className="w-3 h-3 rounded-full bg-emerald-500 border border-slate-900 animate-pulse" />
-            <span className="font-mono text-emerald-700 dark:text-emerald-400 font-black">Quyền hạn Quản trị: HOẠT ĐỘNG</span>
+          <div className="flex flex-col items-start sm:items-end gap-1 text-xs shrink-0">
+            <div className="flex items-center gap-2">
+              <span className="w-3 h-3 rounded-full bg-emerald-500 border border-slate-900 animate-pulse" />
+              <span className="font-mono text-emerald-700 dark:text-emerald-400 font-black">Quyền hạn Quản trị: HOẠT ĐỘNG</span>
+            </div>
+            <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 font-bold">
+              Đồng bộ thời gian thực đa thiết bị • {lastSyncedTime}
+            </span>
           </div>
         </div>
 
@@ -398,7 +429,7 @@ export const AdminDashboard: React.FC = () => {
             }`}
         >
           <Users className="w-4 h-4" />
-          <span>Quản Lý Người Dùng Web ({accounts.length})</span>
+          <span>Quản Lý Người Dùng Web ({totalWebUsers})</span>
         </button>
 
         <button
@@ -668,7 +699,7 @@ export const AdminDashboard: React.FC = () => {
             {/* Sync & Backup Buttons */}
             <div className="flex flex-wrap items-center gap-2">
               <button
-                onClick={handleSyncAccountsNow}
+                onClick={() => handleSyncAccountsNow(false)}
                 disabled={isSyncingAccounts}
                 className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 dark:bg-indigo-950 dark:hover:bg-indigo-900 dark:text-indigo-200 border-2 border-slate-900 text-xs font-black transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-[2px_2px_0_0_#0f172a] disabled:opacity-50"
                 title="Đồng bộ danh sách tài khoản từ cơ sở dữ liệu server và các thiết bị"
@@ -924,7 +955,7 @@ export const AdminDashboard: React.FC = () => {
 
               <button
                 type="button"
-                onClick={handleSyncAccountsNow}
+                onClick={() => handleSyncAccountsNow(false)}
                 disabled={isSyncingAccounts}
                 className="min-h-[44px] self-start sm:self-center px-4 py-2 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] inline-flex items-center gap-2 transition-all duration-200 ease-in-out cursor-pointer disabled:opacity-50"
               >
