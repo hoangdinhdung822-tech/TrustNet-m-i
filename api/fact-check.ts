@@ -535,7 +535,7 @@ BƯỚC 3 - TÌM KIẾM GOOGLE THỜI GIAN THỰC & ĐỐI CHIẾU NGUỒN CHÍN
 BẮT BUỘC SỬ DỤNG GOOGLE SEARCH GROUNDING ĐỂ CẬP NHẬT THÔNG TIN MỚI NHẤT ĐẾN NGÀY ${currentDateFull} VÀ ĐỐI CHIẾU CHÉO QUA CÁC NGUỒN CHÍNH THỐNG:
 - Tầng 1 (Ưu tiên cao nhất — Cơ quan Nhà nước & Trung tâm xử lý tin giả): chinhphu.vn, baochinhphu.vn, tingia.gov.vn, moet.gov.vn, moh.gov.vn, bocongan.gov.vn, sbv.gov.vn, nchmf.gov.vn, vnanet.vn, vtv.vn, vov.vn, nhandan.vn, thuvienphapluat.vn, các cổng .gov.vn.
 - Tầng 2 (Báo chí chính thống & Tổ chức quốc tế uy tín): VnExpress, Tuổi Trẻ, Thanh Niên, Dân Trí, VietnamNet, Lao Động, Tiền Phong, Reuters, AP News, BBC, AFP, WHO, UNESCO, UNICEF, CDC, NASA.
-- BẮT BUỘC: Luôn tìm ít nhất 2 nguồn độc lập để đối chiếu. Mọi nguồn tìm được qua Google Search PHẢI đưa vào mảng "sources" kèm URL thực tế và phân loại rõ `supportsClaim` / `contradictsClaim`.
+- BẮT BUỘC: Luôn tìm ít nhất 2 nguồn độc lập để đối chiếu. Mọi nguồn tìm được qua Google Search PHẢI đưa vào mảng "sources" kèm URL thực tế và phân loại rõ "supportsClaim" / "contradictsClaim".
 
 BƯỚC 4 - ĐÁNH GIÁ BẰNG CHỨNG & PHÁT HIỆN MÂU THUẪN:
 Phân loại mỗi bằng chứng thành:
@@ -655,7 +655,7 @@ BẮT BUỘC TRẢ VỀ 1 ĐỐI TƯỢNG JSON HỢP LỆ DUY NHẤT (KHÔNG có
       console.log('[GEMINI_CALL]', { model: modelToTry, search: true, remaining: remaining() });
       try {
         const r = await callGemini(modelToTry, true, Math.min(remaining() - 4000, 26000));
-        if (r?.candidates?.length > 0) {
+        if ((r?.candidates?.length ?? 0) > 0) {
           geminiResponse = r;
           resolvedModel = modelToTry;
           groundingSearchUsed = true;
@@ -681,7 +681,7 @@ BẮT BUỘC TRẢ VỀ 1 ĐỐI TƯỢNG JSON HỢP LỆ DUY NHẤT (KHÔNG có
           pipelineLog.push(`[4/7] ⚠️ ${modelToTry} gặp giới hạn Search, thử không có Search Grounding...`);
           try {
             const rNoSearch = await callGemini(modelToTry, false, Math.min(remaining() - 3000, 20000));
-            if (rNoSearch?.candidates?.length > 0) {
+            if ((rNoSearch?.candidates?.length ?? 0) > 0) {
               geminiResponse = rNoSearch;
               resolvedModel = modelToTry;
               groundingSearchUsed = false;
