@@ -590,36 +590,36 @@ html:not(.dark) .glass-panel {
 }
 
 /* ============================================================
-   BASIC 4-BAND WHITE & OCEAN BLUE WIPE TRANSITION (~1020ms GPU)
+   BASIC 4-BAND WHITE & OCEAN BLUE WIPE TRANSITION (~840ms GPU)
    ============================================================ */
 @keyframes basic-ocean-wipe {
   0% {
-    transform: translate3d(-102%, 0, 0);
+    transform: translate3d(-116vw, 0, 0);
   }
   100% {
-    transform: translate3d(102%, 0, 0);
+    transform: translate3d(116vw, 0, 0);
   }
 }
 
 @keyframes basic-star-twinkle {
   0% {
-    transform: scale(0.65) rotate(-10deg);
-    opacity: 0.4;
+    transform: scale(0.75) rotate(-8deg);
+    opacity: 0.55;
   }
-  48% {
-    transform: scale(1.12) rotate(8deg);
+  50% {
+    transform: scale(1.1) rotate(6deg);
     opacity: 1;
   }
   100% {
-    transform: scale(0.75) rotate(18deg);
-    opacity: 0.45;
+    transform: scale(0.8) rotate(14deg);
+    opacity: 0.55;
   }
 }
 
 @keyframes cyber-page-reveal {
   0% {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    opacity: 0.45;
+    transform: translate3d(0, 6px, 0);
   }
   100% {
     opacity: 1;
@@ -627,27 +627,19 @@ html:not(.dark) .glass-panel {
   }
 }
 
-@keyframes cyber-stagger-child {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-/* 4 dải màu phẳng cơ bản phủ kín 100% màn hình, chuyển động êm dịu */
+/* 4 dải màu phẳng cơ bản phủ kín 100% màn hình, cô lập GPU layer không bị khựng khi mount trang mới */
 .basic-ocean-curtain {
   position: absolute;
-  inset: 0;
-  width: 100vw;
+  top: 0;
+  left: 0;
+  width: 116vw;
   height: 100vh;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  animation: basic-ocean-wipe 0.96s cubic-bezier(0.42, 0, 0.58, 1) forwards;
+  animation: basic-ocean-wipe 0.84s cubic-bezier(0.37, 0, 0.63, 1) forwards;
   will-change: transform;
+  contain: layout style paint;
+  transform: translate3d(-116vw, 0, 0);
   overflow: hidden;
 }
 
@@ -659,30 +651,12 @@ html:not(.dark) .glass-panel {
 .basic-curtain-star {
   position: absolute;
   pointer-events: none;
-  animation: basic-star-twinkle 0.96s ease-in-out both;
+  animation: basic-star-twinkle 0.82s ease-in-out both;
   will-change: transform, opacity;
 }
 
 .cyber-page-enter {
-  animation: cyber-page-reveal 0.38s var(--ease-spring) both;
-  will-change: transform, opacity;
-}
-
-/* Automatic micro-stagger for top-level page blocks on route change */
-.cyber-page-stagger > * > :nth-child(1) {
-  animation: cyber-stagger-child 0.38s var(--ease-spring) 40ms both;
-}
-.cyber-page-stagger > * > :nth-child(2) {
-  animation: cyber-stagger-child 0.40s var(--ease-spring) 85ms both;
-}
-.cyber-page-stagger > * > :nth-child(3) {
-  animation: cyber-stagger-child 0.42s var(--ease-spring) 130ms both;
-}
-.cyber-page-stagger > * > :nth-child(4) {
-  animation: cyber-stagger-child 0.44s var(--ease-spring) 175ms both;
-}
-.cyber-page-stagger > * > :nth-child(5) {
-  animation: cyber-stagger-child 0.46s var(--ease-spring) 215ms both;
+  animation: cyber-page-reveal 0.28s var(--ease-spring) both;
 }
 
 /* ============================================================

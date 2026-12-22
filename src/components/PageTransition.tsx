@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { startTransition, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 interface PageTransitionProps {
@@ -101,15 +101,21 @@ export const PageTransition: React.FC<PageTransitionProps> = ({ pageKey, childre
     setSweepId((id) => id + 1);
     setIsSweeping(true);
 
-    // Đổi sang trang mới êm ái đúng thời điểm tấm màn lướt qua giữa màn hình (470ms)
+    // Đổi trang & cuộn lên đầu trang bằng startTransition đúng lúc 4 dải màu vừa phủ kín màn hình (300ms)
+    // Không chặn GPU animation của tấm màn, giúp khi màn lướt qua bên phải trang mới đã sẵn sàng mượt mà
     const swapTimer = window.setTimeout(() => {
-      setDisplayedKey(pageKey);
-    }, 470);
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      startTransition(() => {
+        setDisplayedKey(pageKey);
+      });
+    }, 300);
 
-    // Dọn dẹp lớp chuyển cảnh ngay khi lướt hết qua mép phải (990ms)
+    // Dọn dẹp lớp chuyển cảnh ngay khi lướt hết qua mép phải (880ms)
     const endTimer = window.setTimeout(() => {
       setIsSweeping(false);
-    }, 990);
+    }, 880);
 
     return () => {
       window.clearTimeout(swapTimer);
@@ -156,7 +162,7 @@ export const PageTransition: React.FC<PageTransitionProps> = ({ pageKey, childre
     <>
       {wipeOverlay}
 
-      <div key={displayedKey} className="cyber-page-enter cyber-page-stagger">
+      <div key={displayedKey} className="cyber-page-enter">
         {pageKey === displayedKey ? children : frozenChildrenRef.current}
       </div>
     </>

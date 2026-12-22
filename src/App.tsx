@@ -37,12 +37,12 @@ export function App() {
     }
   }, [isDark]);
 
-  // Luôn cuộn lên đầu trang khi chuyển sang bất kỳ thanh tác vụ nào hoặc đăng nhập/đăng xuất
+  // Cuộn lên đầu trang khi đăng nhập/đăng xuất (khi đổi tab đã được PageTransition cuộn ẩn sau tấm màn)
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
-  }, [activeTab, isLoggedIn]);
+  }, [isLoggedIn]);
 
   const handleSelectTab = (tab: string) => {
     if (tab === activeTab) {
@@ -50,7 +50,6 @@ export function App() {
       return;
     }
     setActiveTab(tab);
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   };
 
   const handleUserUpdate = (updated: User) => {
@@ -93,20 +92,19 @@ export function App() {
   }
 
   return (
-    <div className={`min-h-screen flex transition-colors ${
-      isDark ? 'bg-[#08080b] text-slate-100' : 'text-slate-900'
-    }`} style={!isDark ? {
-      backgroundColor: '#ccfbf1',
-      backgroundImage: 'linear-gradient(rgba(37,99,235,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.06) 1px, transparent 1px)',
-      backgroundSize: '32px 32px'
-    } : {
-      backgroundColor: '#08080b',
-      backgroundImage: 'linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px)',
-      backgroundSize: '36px 36px'
-    }}>
+    <div className={`min-h-screen flex transition-colors ${isDark ? 'bg-[#08080b] text-slate-100' : 'text-slate-900'
+      }`} style={!isDark ? {
+        backgroundColor: '#ccfbf1',
+        backgroundImage: 'linear-gradient(rgba(37,99,235,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.06) 1px, transparent 1px)',
+        backgroundSize: '32px 32px'
+      } : {
+        backgroundColor: '#08080b',
+        backgroundImage: 'linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px)',
+        backgroundSize: '36px 36px'
+      }}>
       {/* Futuristic TrustNet AI Custom Cursor (Desktop fine pointer only) */}
       <CustomCursor />
-      
+
       {/* Obsidian Luminous Ambient Glows (Dark Mode only) */}
       {isDark && (
         <div aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden z-0">
@@ -145,82 +143,82 @@ export function App() {
 
         <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-6 md:py-8 pb-24 md:pb-12 min-w-0">
           <PageTransition pageKey={activeTab}>
-          {activeTab === 'feed' && (
-            <HomeFeed
-              user={currentUser}
-              onUserUpdate={handleUserUpdate}
-              setActiveTab={handleSelectTab}
-              onQuickFactCheck={handleQuickFactCheck}
-            />
-          )}
+            {activeTab === 'feed' && (
+              <HomeFeed
+                user={currentUser}
+                onUserUpdate={handleUserUpdate}
+                setActiveTab={handleSelectTab}
+                onQuickFactCheck={handleQuickFactCheck}
+              />
+            )}
 
-          {activeTab === 'school' && (
-            <SchoolIntroPage
-              setActiveTab={handleSelectTab}
-            />
-          )}
+            {activeTab === 'school' && (
+              <SchoolIntroPage
+                setActiveTab={handleSelectTab}
+              />
+            )}
 
-          {activeTab === 'factcheck' && (
-            <FactCheckPage
-              user={currentUser}
-              onUserUpdate={handleUserUpdate}
-              initialClaim={quickClaimText}
-            />
-          )}
+            {activeTab === 'factcheck' && (
+              <FactCheckPage
+                user={currentUser}
+                onUserUpdate={handleUserUpdate}
+                initialClaim={quickClaimText}
+              />
+            )}
 
-          {activeTab === 'search' && (
-            <SearchPage initialQuery={globalSearchQuery} />
-          )}
+            {activeTab === 'search' && (
+              <SearchPage initialQuery={globalSearchQuery} />
+            )}
 
-          {activeTab === 'academy' && (
-            <AcademyPage
-              user={currentUser}
-              onUserUpdate={handleUserUpdate}
-            />
-          )}
+            {activeTab === 'academy' && (
+              <AcademyPage
+                user={currentUser}
+                onUserUpdate={handleUserUpdate}
+              />
+            )}
 
-          {activeTab === 'scenarios' && (
-            <ScenariosPage
-              user={currentUser}
-              onUserUpdate={handleUserUpdate}
-            />
-          )}
+            {activeTab === 'scenarios' && (
+              <ScenariosPage
+                user={currentUser}
+                onUserUpdate={handleUserUpdate}
+              />
+            )}
 
-          {activeTab === 'support' && (
-            <SupportPage />
-          )}
+            {activeTab === 'support' && (
+              <SupportPage />
+            )}
 
-          {activeTab === 'profile' && (
-            <ProfilePage
-              user={currentUser}
-              onUserUpdate={handleUserUpdate}
-              onLogout={handleLogout}
-            />
-          )}
+            {activeTab === 'profile' && (
+              <ProfilePage
+                user={currentUser}
+                onUserUpdate={handleUserUpdate}
+                onLogout={handleLogout}
+              />
+            )}
 
-          {activeTab === 'admin' && (
-            currentUser.role === 'admin' ? (
-              <AdminDashboard />
-            ) : (
-              <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 text-center space-y-4 max-w-lg mx-auto mt-8 border-2 border-slate-900 dark:border-rose-500/40 shadow-[4px_4px_0_0_#0f172a] text-slate-900 dark:text-slate-100">
-                <div className="w-14 h-14 rounded-2xl bg-rose-100 dark:bg-rose-500/20 border-2 border-slate-900 dark:border-rose-500/30 flex items-center justify-center mx-auto text-rose-600 dark:text-rose-400">
-                  <ShieldAlert className="w-8 h-8" />
+            {activeTab === 'admin' && (
+              currentUser.role === 'admin' ? (
+                <AdminDashboard />
+              ) : (
+                <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 text-center space-y-4 max-w-lg mx-auto mt-8 border-2 border-slate-900 dark:border-rose-500/40 shadow-[4px_4px_0_0_#0f172a] text-slate-900 dark:text-slate-100">
+                  <div className="w-14 h-14 rounded-2xl bg-rose-100 dark:bg-rose-500/20 border-2 border-slate-900 dark:border-rose-500/30 flex items-center justify-center mx-auto text-rose-600 dark:text-rose-400">
+                    <ShieldAlert className="w-8 h-8" />
+                  </div>
+                  <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+                    Yêu cầu quyền Quản trị viên (Admin)
+                  </h2>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed prose-readable mx-auto">
+                    Thanh tác vụ và khu vực kiểm duyệt này chỉ dành riêng cho tài khoản Quản trị viên của TrustNet. Vui lòng đăng nhập bằng tài khoản admin được cấp để truy cập.
+                  </p>
+                  <button
+                    onClick={() => handleSelectTab('feed')}
+                    className="min-h-[44px] px-6 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-200 ease-in-out cursor-pointer"
+                  >
+                    Quay lại Trang chủ
+                  </button>
                 </div>
-                <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-                  Yêu cầu quyền Quản trị viên (Admin)
-                </h2>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed prose-readable mx-auto">
-                  Thanh tác vụ và khu vực kiểm duyệt này chỉ dành riêng cho tài khoản Quản trị viên của TrustNet. Vui lòng đăng nhập bằng tài khoản admin được cấp để truy cập.
-                </p>
-                <button
-                  onClick={() => handleSelectTab('feed')}
-                  className="min-h-[44px] px-6 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-200 ease-in-out cursor-pointer"
-                >
-                  Quay lại Trang chủ
-                </button>
-              </div>
-            )
-          )}
+              )
+            )}
           </PageTransition>
         </main>
 
