@@ -1703,12 +1703,22 @@ export class DatabaseService {
     }
   }
 
-  // Thêm Post mới
+  // Thêm Post mới (và đồng bộ lên server để mọi tài khoản khác đều nhìn thấy)
   public static createPost(newPost: Post): Post[] {
     const posts = this.getPosts();
     const updated = [newPost, ...posts];
     localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(updated));
     this.addPoints(25, 'Đăng bài có kiểm chứng AI');
+
+    fetch('/api/social', {
+      method: 'POST',
+      keepalive: true,
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'upsert_post', post: newPost })
+    }).catch(() => {});
+
+    this.broadcastSocialUpdate('POST_CREATED', newPost.id);
     return updated;
   }
 
@@ -1895,6 +1905,21 @@ export class DatabaseService {
 
     localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(updated));
 
+    const targetPost = updated.find(p => p.id === postId);
+    fetch('/api/social', {
+      method: 'POST',
+      keepalive: true,
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'toggle_post_like',
+        postId,
+        userId: user.id,
+        seedLikedBy: targetPost?.likedBy || []
+      })
+    }).catch(() => {});
+    this.broadcastSocialUpdate('POST_LIKED', postId);
+
     // Tạo thông báo thực tế nếu vừa like bài người khác
     if (authorToNotify && isNowLiked) {
       this.addNotification({
@@ -2029,10 +2054,17 @@ export class DatabaseService {
     all.push(newComment);
     localStorage.setItem(STORAGE_KEYS.COMMENTS, JSON.stringify(all));
 
+    // Đồng bộ bình luận lên server để mọi tài khoản trên các thiết bị khác đều nhìn thấy và bàn luận cùng nhau
+    fetch('/api/social', {
+      method: 'POST',
+      keepalive: true,
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'add_comment', comment: newComment })
+    }).catch(() => {});
+
     // Bắn event để tất cả PostCard và cửa sổ khác nhận được bình luận ngay lập tức
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('trustnet_comment_event', { detail: { postId } }));
-    }
+    this.broadcastSocialUpdate('COMMENT_ADDED', postId);
 
     // Update commentsCount trên post theo số lượng bình luận thực
     const posts = this.getPosts();
@@ -2099,10 +2131,118 @@ export class DatabaseService {
       return c;
     });
     localStorage.setItem(STORAGE_KEYS.COMMENTS, JSON.stringify(updated));
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('trustnet_comment_event'));
-    }
+    const targetComment = updated.find(c => c.id === commentId);
+    fetch('/api/social', {
+      method: 'POST',
+      keepalive: true,
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'toggle_comment_like',
+        commentId,
+        userId: user.id,
+        commentSnapshot: targetComment
+      })
+    }).catch(() => {});
+    this.broadcastSocialUpdate('COMMENT_LIKED', targetComment?.postId);
     return updated;
+  }
+
+  // Phát tín hiệu đồng bộ bảng tin / tim / bình luận giữa các tab & component
+  private static broadcastSocialUpdate(type: string, postId?: string): void {
+    if (typeof window === 'undefined') return;
+    window.dispatchEvent(new CustomEvent('trustnet_comment_event', { detail: { postId } }));
+    window.dispatchEvent(new CustomEvent('trustnet_social_updated', { detail: { type, postId } }));
+    try {
+      const bc = new BroadcastChannel('trustnet_social_channel');
+      bc.postMessage({ type, postId, ts: Date.now() });
+      bc.close();
+    } catch {}
+  }
+
+  // Đồng bộ hai chiều Bài đăng, Lượt tim & Bình luận với Server (để mọi tài khoản thấy nhau thời gian thực)
+  public static async syncSocialWithServer(): Promise<Post[]> {
+    try {
+      const res = await fetch(`/api/social?t=${Date.now()}`, {
+        method: 'GET',
+        cache: 'no-store',
+        headers: { 'Accept': 'application/json', 'Cache-Control': 'no-cache' }
+      });
+      if (!res.ok) return this.getPosts();
+      const data: any = await res.json();
+      if (!data || !data.success) return this.getPosts();
+
+      const currentUser = this.getCurrentUser();
+      const localComments = this.getRawComments();
+      const serverComments: Comment[] = Array.isArray(data.comments) ? data.comments : [];
+
+      // Gộp bình luận local + server (dedupe theo id)
+      const commentMap = new Map<string, Comment>();
+      for (const c of localComments) {
+        if (c && c.id) commentMap.set(c.id, c);
+      }
+      for (const c of serverComments) {
+        if (c && c.id) {
+          const prev = commentMap.get(c.id);
+          if (!prev) {
+            commentMap.set(c.id, c);
+          } else {
+            const mergedLikedBy = Array.from(new Set([...(prev.likedBy || []), ...(c.likedBy || [])]));
+            commentMap.set(c.id, {
+              ...prev,
+              ...c,
+              likedBy: mergedLikedBy,
+              likesCount: mergedLikedBy.length
+            });
+          }
+        }
+      }
+      const mergedComments = Array.from(commentMap.values()).sort(
+        (a, b) => new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime()
+      );
+      localStorage.setItem(STORAGE_KEYS.COMMENTS, JSON.stringify(mergedComments));
+
+      // Gộp bài đăng & lượt tim per-user
+      const localPosts = this.getPosts();
+      const serverPosts: Post[] = Array.isArray(data.posts) ? data.posts : [];
+      const likesByPost: Record<string, string[]> = data.likesByPost || {};
+
+      const postMap = new Map<string, Post>();
+      for (const p of serverPosts) {
+        if (p && p.id) postMap.set(p.id, p);
+      }
+      for (const p of localPosts) {
+        if (p && p.id && !postMap.has(p.id)) {
+          postMap.set(p.id, p);
+        }
+      }
+
+      const mergedPosts = Array.from(postMap.values()).map((p) => {
+        const serverLikedBy = likesByPost[p.id];
+        const finalLikedBy = Array.isArray(serverLikedBy)
+          ? serverLikedBy
+          : (Array.isArray(p.likedBy) ? p.likedBy : []);
+        const postCommentsCount = mergedComments.filter(c => c.postId === p.id).length;
+
+        return {
+          ...p,
+          likedBy: finalLikedBy,
+          likesCount: finalLikedBy.length,
+          isLiked: finalLikedBy.includes(currentUser.id),
+          commentsCount: postCommentsCount
+        };
+      });
+
+      localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(mergedPosts));
+
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('trustnet_comment_event'));
+      }
+
+      return mergedPosts;
+    } catch {
+      return this.getPosts();
+    }
   }
 
   // Lấy danh sách thông báo thực tế

@@ -42,12 +42,57 @@ export const HomeFeed: React.FC<Props> = ({
   const [quickClaim, setQuickClaim] = useState('');
   const [, setTick] = useState(0);
 
-  // Tự động làm mới thời gian tương đối mỗi 30s
+  // Tự động làm mới thời gian tương đối mỗi 30s & đồng bộ tim/bình luận đa thiết bị mỗi 4s
   useEffect(() => {
     const timer = setInterval(() => {
       setTick(t => t + 1);
     }, 30000);
-    return () => clearInterval(timer);
+
+    const syncLive = async () => {
+      const syncedPosts = await DatabaseService.syncSocialWithServer();
+      setPosts(syncedPosts);
+    };
+
+    syncLive();
+
+    const pollTimer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        syncLive();
+      }
+    }, 4000);
+
+    const handleLocalRefresh = () => {
+      setPosts(DatabaseService.getPosts());
+    };
+
+    const handleFocusOrVisible = () => {
+      if (document.visibilityState === 'visible') {
+        syncLive();
+      }
+    };
+
+    window.addEventListener('trustnet_social_updated', handleLocalRefresh);
+    window.addEventListener('storage', handleLocalRefresh);
+    window.addEventListener('focus', handleFocusOrVisible);
+    document.addEventListener('visibilitychange', handleFocusOrVisible);
+
+    let bc: BroadcastChannel | null = null;
+    try {
+      bc = new BroadcastChannel('trustnet_social_channel');
+      bc.onmessage = () => {
+        setPosts(DatabaseService.getPosts());
+      };
+    } catch {}
+
+    return () => {
+      clearInterval(timer);
+      window.clearInterval(pollTimer);
+      window.removeEventListener('trustnet_social_updated', handleLocalRefresh);
+      window.removeEventListener('storage', handleLocalRefresh);
+      window.removeEventListener('focus', handleFocusOrVisible);
+      document.removeEventListener('visibilitychange', handleFocusOrVisible);
+      if (bc) bc.close();
+    };
   }, []);
 
   // Featured Daily Scenario (Tình huống hôm nay)

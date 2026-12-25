@@ -53,9 +53,11 @@ export const PostCard: React.FC<Props> = ({
       }
     };
     window.addEventListener('trustnet_comment_event', handleCommentEvent);
+    window.addEventListener('trustnet_social_updated', handleCommentEvent);
     window.addEventListener('storage', handleCommentEvent);
     return () => {
       window.removeEventListener('trustnet_comment_event', handleCommentEvent);
+      window.removeEventListener('trustnet_social_updated', handleCommentEvent);
       window.removeEventListener('storage', handleCommentEvent);
     };
   }, [post.id]);
