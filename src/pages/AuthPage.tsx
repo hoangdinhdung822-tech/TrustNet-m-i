@@ -148,6 +148,14 @@ export const AuthPage: React.FC<Props> = ({ onLoginSuccess, isDark, setIsDark })
     }
   };
 
+  // Dùng thử nhanh bằng tài khoản Khách (vẫn tính vào tổng số lượng người dùng web)
+  const handleGuestLogin = () => {
+    setLoginError(null);
+    const guestUser = DatabaseService.loginAsGuest();
+    setDeviceAccounts(DatabaseService.getDeviceAccounts());
+    onLoginSuccess(guestUser);
+  };
+
   // Submit Sign In - BẮT BUỘC nhập đúng tài khoản và đúng mật khẩu
   const handleLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -215,12 +223,18 @@ export const AuthPage: React.FC<Props> = ({ onLoginSuccess, isDark, setIsDark })
 
   return (
     <div className={`min-h-screen relative flex flex-col justify-between overflow-x-hidden transition-colors ${
-      isDark ? 'bg-slate-950 text-slate-100' : 'text-slate-900'
+      isDark ? 'bg-[#08080b] text-slate-100' : 'text-slate-900'
     }`} style={!isDark ? {
       backgroundColor: '#ccfbf1',
       backgroundImage: 'linear-gradient(rgba(37,99,235,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.07) 1px, transparent 1px)',
-      backgroundSize: '32px 32px'
-    } : {}}>
+      backgroundSize: '32px 32px',
+      backgroundAttachment: 'fixed'
+    } : {
+      backgroundColor: '#08080b',
+      backgroundImage: 'linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px)',
+      backgroundSize: '36px 36px',
+      backgroundAttachment: 'fixed'
+    }}>
 
       {/* Dark mode: Dynamic Cyber Light Orbs */}
       {isDark && (
@@ -590,10 +604,24 @@ export const AuthPage: React.FC<Props> = ({ onLoginSuccess, isDark, setIsDark })
 
                   <button
                     type="submit"
-                    className="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-sm border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-y-0 active:shadow-[2px_2px_0_0_#0f172a] transition-all flex items-center justify-center gap-2 mt-2"
+                    className="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-sm border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-y-0 active:shadow-[2px_2px_0_0_#0f172a] transition-all flex items-center justify-center gap-2 mt-2 cursor-pointer"
                   >
                     <span>Đăng nhập vào TrustNet</span>
                     <ArrowRight className="w-4 h-4" />
+                  </button>
+
+                  {/* Nút Dùng thử nhanh bằng tài khoản Khách */}
+                  <button
+                    type="button"
+                    onClick={handleGuestLogin}
+                    className={`w-full min-h-[44px] py-2.5 px-4 rounded-2xl font-black text-xs sm:text-sm border-2 border-slate-900 shadow-[3px_3px_0_0_#0f172a] hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                      isDark
+                        ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border-amber-400/50'
+                        : 'bg-mint-100 hover:bg-mint-200 text-slate-900'
+                    }`}
+                  >
+                    <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+                    <span>Dùng thử nhanh bằng tài khoản Khách</span>
                   </button>
                 </form>
 

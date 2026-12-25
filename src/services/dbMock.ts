@@ -1463,6 +1463,30 @@ export class DatabaseService {
     return newUser;
   }
 
+  // Dùng thử nhanh bằng tài khoản Khách (vẫn tạo tài khoản thật & đồng bộ lên server để tính vào tổng người dùng web)
+  public static loginAsGuest(): User {
+    const shortCode = Math.floor(1000 + Math.random() * 9000).toString();
+    const guestAvatars = [
+      'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=250&q=80',
+      'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=250&q=80',
+      'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=250&q=80',
+      'https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?auto=format&fit=crop&w=250&q=80',
+      'https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&w=250&q=80'
+    ];
+    const pickedAvatar = guestAvatars[Math.floor(Math.random() * guestAvatars.length)];
+
+    return this.registerUser({
+      name: `Khách Trải Nghiệm #${shortCode}`,
+      username: `khach_${shortCode}`,
+      email: `khach_${shortCode}@trustnet.vn`,
+      password: `guest_${shortCode}`,
+      school: 'Khách tham quan TrustNet',
+      className: 'Tài khoản Khách',
+      avatar: pickedAvatar,
+      bio: 'Tài khoản khách dùng thử trải nghiệm nền tảng kiểm chứng thông tin TrustNet AI.'
+    });
+  }
+
   // Cập nhật thông tin cá nhân (Edit Profile)
   public static updateUserProfile(updatedFields: Partial<User>): User {
     const current = this.getCurrentUser();
