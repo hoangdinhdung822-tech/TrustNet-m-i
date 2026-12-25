@@ -54,16 +54,32 @@ const AVATAR_PRESETS = [
     url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=250&q=80',
   },
   {
-    label: 'Nhà phân tích Fact-Check',
-    url: 'https://images.unsplash.com/photo-1628157582853-a796fa650a6a?auto=format&fit=crop&w=250&q=80',
-  },
-  {
     label: 'Đại sứ Đoàn Trường',
     url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=250&q=80',
   },
   {
     label: 'Chiến binh An ninh mạng',
     url: 'https://images.unsplash.com/photo-1566492031773-4f4e44671857?auto=format&fit=crop&w=250&q=80',
+  },
+  {
+    label: 'Mèo con dễ thương 🐱',
+    url: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=250&q=80',
+  },
+  {
+    label: 'Cún con đáng yêu 🐶',
+    url: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=250&q=80',
+  },
+  {
+    label: 'Thỏ bông cute 🐰',
+    url: 'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=250&q=80',
+  },
+  {
+    label: 'Gấu trúc Panda 🐼',
+    url: 'https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?auto=format&fit=crop&w=250&q=80',
+  },
+  {
+    label: 'Cáo nhỏ thông minh 🦊',
+    url: 'https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&w=250&q=80',
   },
 ];
 
@@ -107,9 +123,9 @@ export const AuthPage: React.FC<Props> = ({ onLoginSuccess, isDark, setIsDark })
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
   const [showRegPassword, setShowRegPassword] = useState(false);
   const [regSchool, setRegSchool] = useState('Trường THPT Số 1 Phan Đình Phùng');
-  const [regClass, setRegClass] = useState('Lớp 11A1');
+  const [regClass, setRegClass] = useState('');
   const [regAvatar, setRegAvatar] = useState(AVATAR_PRESETS[0].url);
-  const [regAgreed, setRegAgreed] = useState(true);
+  const [regAgreed, setRegAgreed] = useState(false);
   const [regError, setRegError] = useState<string | null>(null);
 
   // File upload ref và handler cho ảnh từ thiết bị
@@ -650,7 +666,7 @@ export const AuthPage: React.FC<Props> = ({ onLoginSuccess, isDark, setIsDark })
                       type="text"
                       value={regClass}
                       onChange={(e) => setRegClass(e.target.value)}
-                      placeholder="Lớp 11A1"
+                      placeholder="VD: Lớp 11A1"
                       className={`w-full px-3 py-2 rounded-2xl text-xs focus:outline-none transition-all border-2 border-slate-900 focus:border-blue-500 ${
                         isDark ? 'bg-slate-950 text-white' : 'bg-white text-slate-900'
                       }`}
@@ -757,9 +773,9 @@ export const AuthPage: React.FC<Props> = ({ onLoginSuccess, isDark, setIsDark })
                   {/* Ready-to-use Presets */}
                   <div className="space-y-1">
                     <span className={`text-[11px] block font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                      Hoặc chọn nhanh từ các mẫu avatar an toàn số:
+                      Hoặc chọn nhanh từ các mẫu avatar an toàn số &amp; thú cưng cute:
                     </span>
-                    <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+                    <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
                       {AVATAR_PRESETS.map((preset, idx) => (
                         <button
                           type="button"
@@ -784,15 +800,20 @@ export const AuthPage: React.FC<Props> = ({ onLoginSuccess, isDark, setIsDark })
                   </div>
                 </div>
 
-                {/* Safety Commitment Checkbox */}
-                <label className={`flex items-start gap-2.5 text-xs cursor-pointer pt-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                {/* Safety Commitment Checkbox (Học sinh bắt buộc tự bấm đồng ý) */}
+                <label className={`flex items-start gap-2.5 text-xs cursor-pointer pt-1 select-none ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                   <input
                     type="checkbox"
                     checked={regAgreed}
-                    onChange={(e) => setRegAgreed(e.target.checked)}
-                    className="mt-0.5 rounded border-slate-700 text-blue-600 focus:ring-blue-500"
+                    onChange={(e) => {
+                      setRegAgreed(e.target.checked);
+                      if (e.target.checked && regError?.includes('cam kết')) {
+                        setRegError(null);
+                      }
+                    }}
+                    className="mt-0.5 w-4 h-4 rounded border-2 border-slate-900 accent-blue-600 focus:ring-blue-500 cursor-pointer shrink-0"
                   />
-                  <span className="text-[11px] leading-relaxed">
+                  <span className="text-[11px] leading-relaxed font-medium">
                     Tôi cam kết thực hiện văn hóa ứng xử số văn minh, không chia sẻ tin thất thiệt, và luôn kiểm chứng trước khi like/share.
                   </span>
                 </label>
