@@ -1115,14 +1115,49 @@ export class DatabaseService {
             }
           }
           
-          // Hợp nhất tài khoản local
-          const missingOnServer: User[] = [];
+          // Hợp nhất tài khoản local (bao gồm cập nhật điểm XP & hoạt động mới hơn lên server)
+          const accountsToPush: User[] = [];
+          const activeUser = this.getCurrentUser();
           for (const acc of localAccounts) {
             if (acc && acc.username) {
               const key = acc.username.toLowerCase();
-              if (!accountMap.has(key)) {
-                accountMap.set(key, acc);
-                missingOnServer.push(acc);
+              const isCurrent = activeUser && activeUser.username?.toLowerCase() === key;
+              const effectiveLocal = isCurrent && (activeUser.points || 0) >= (acc.points || 0) ? activeUser : acc;
+              const serverAcc = accountMap.get(key);
+
+              if (!serverAcc) {
+                accountMap.set(key, effectiveLocal);
+                accountsToPush.push(effectiveLocal);
+              } else {
+                const maxPoints = Math.max(serverAcc.points || 0, effectiveLocal.points || 0);
+                const maxFactChecks = Math.max(serverAcc.factChecksCount || 0, effectiveLocal.factChecksCount || 0);
+                const maxScenarios = Math.max(serverAcc.scenariosCompletedCount || 0, effectiveLocal.scenariosCompletedCount || 0);
+                const localIsNewer =
+                  (effectiveLocal.points || 0) > (serverAcc.points || 0) ||
+                  (effectiveLocal.factChecksCount || 0) > (serverAcc.factChecksCount || 0) ||
+                  (effectiveLocal.scenariosCompletedCount || 0) > (serverAcc.scenariosCompletedCount || 0);
+
+                const mergedAcc: User = {
+                  ...serverAcc,
+                  ...(localIsNewer ? effectiveLocal : {}),
+                  points: maxPoints,
+                  factChecksCount: maxFactChecks,
+                  scenariosCompletedCount: maxScenarios,
+                  rankTitle:
+                    maxPoints >= 1000
+                      ? 'Hiệp sĩ an toàn số (Digital Knight)'
+                      : maxPoints >= 500
+                      ? 'Người kiểm chứng (Fact Checker)'
+                      : (localIsNewer ? effectiveLocal.rankTitle : serverAcc.rankTitle) || 'Tân binh khởi đầu'
+                };
+                accountMap.set(key, mergedAcc);
+
+                if (localIsNewer) {
+                  accountsToPush.push(mergedAcc);
+                }
+                if (isCurrent && (serverAcc.points || 0) > (activeUser.points || 0)) {
+                  localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(mergedAcc));
+                }
               }
             }
           }
@@ -1130,12 +1165,14 @@ export class DatabaseService {
           const merged = Array.from(accountMap.values());
           localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(merged));
 
-          // Gửi những tài khoản chỉ có ở local lên server lưu vĩnh viễn
-          if (missingOnServer.length > 0) {
+          // Gửi những tài khoản mới hoặc có điểm XP mới hơn lên server lưu vĩnh viễn
+          if (accountsToPush.length > 0) {
             fetch('/api/accounts', {
               method: 'POST',
+              keepalive: true,
+              cache: 'no-store',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ accounts: missingOnServer })
+              body: JSON.stringify({ accounts: accountsToPush })
             }).catch(() => {});
           }
 
@@ -1594,10 +1631,40 @@ export class DatabaseService {
     }
   }
 
-  // Cập nhật điểm và huy hiệu cho User
-  public static addPoints(pointsToAdd: number, reason: string): User {
+  // Lưu & đồng bộ ngay lập tức điểm XP, danh hiệu và số liệu hoạt động của tài khoản lên danh sách chung & server
+  private static persistUserStatsToAccountsAndServer(user: User): void {
+    localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
+
+    const accounts = this.getAllAccounts();
+    const updatedAccounts = accounts.map(a =>
+      a.id === user.id || a.username.toLowerCase() === user.username.toLowerCase()
+        ? { ...a, ...user }
+        : a
+    );
+    localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(updatedAccounts));
+
+    fetch('/api/accounts', {
+      method: 'POST',
+      keepalive: true,
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(user)
+    }).catch(() => {});
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('trustnet_accounts_updated', { detail: updatedAccounts }));
+      try {
+        const bc = new BroadcastChannel('trustnet_accounts_channel');
+        bc.postMessage({ type: 'ACCOUNT_XP_UPDATED', userId: user.id, points: user.points });
+        bc.close();
+      } catch {}
+    }
+  }
+
+  // Cập nhật điểm và huy hiệu cho User (đồng bộ liên tục sang bảng Admin)
+  public static addPoints(pointsToAdd: number, _reason: string): User {
     const user = this.getCurrentUser();
-    user.points += pointsToAdd;
+    user.points = (user.points || 0) + pointsToAdd;
 
     // Cập nhật Rank Title theo mốc điểm
     if (user.points >= 1000) {
@@ -1609,11 +1676,13 @@ export class DatabaseService {
       }
     } else if (user.points >= 500) {
       user.rankTitle = 'Người kiểm chứng (Fact Checker)';
+    } else if (user.points >= 250) {
+      user.rankTitle = 'Thành viên tích cực';
     } else {
-      user.rankTitle = 'Người dùng mới';
+      user.rankTitle = user.rankTitle || 'Tân binh khởi đầu';
     }
 
-    localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
+    this.persistUserStatsToAccountsAndServer(user);
     return user;
   }
 
@@ -2368,10 +2437,10 @@ export class DatabaseService {
     // Tăng XP cho user
     const target = list.find(s => s.id === scenarioId);
     if (target) {
-      this.addPoints(target.pointsReward, `Hoàn thành tình huống: ${target.title}`);
       const user = this.getCurrentUser();
-      user.scenariosCompletedCount += 1;
+      user.scenariosCompletedCount = (user.scenariosCompletedCount || 0) + 1;
       localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
+      this.addPoints(target.pointsReward, `Hoàn thành tình huống: ${target.title}`);
 
       // Tạo thông báo thực tế chúc mừng hoàn thành tình huống
       this.addNotification({

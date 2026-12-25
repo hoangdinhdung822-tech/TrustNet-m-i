@@ -61,9 +61,21 @@ function mergeAccountLists(...lists: any[][]): any[] {
       if (!prev) {
         map.set(key, item);
       } else {
+        const maxPoints = Math.max(Number(prev.points || 0), Number(item.points || 0));
+        const maxFactChecks = Math.max(Number(prev.factChecksCount || 0), Number(item.factChecksCount || 0));
+        const maxScenarios = Math.max(Number(prev.scenariosCompletedCount || 0), Number(item.scenariosCompletedCount || 0));
         map.set(key, {
           ...prev,
           ...item,
+          points: maxPoints,
+          factChecksCount: maxFactChecks,
+          scenariosCompletedCount: maxScenarios,
+          rankTitle:
+            maxPoints >= 1000
+              ? 'Hiệp sĩ an toàn số (Digital Knight)'
+              : maxPoints >= 500
+              ? 'Người kiểm chứng (Fact Checker)'
+              : (item.rankTitle || prev.rankTitle || 'Tân binh khởi đầu'),
           role: prev.role === 'admin' ? 'admin' : (item.role || prev.role || 'user'),
           username: prev.role === 'admin' ? prev.username : (item.username || prev.username)
         });
@@ -227,9 +239,21 @@ export default async function handler(req: any, res: any) {
 
       if (existingIdx >= 0) {
         const prev = updatedList[existingIdx];
+        const maxPoints = Math.max(Number(prev.points || 0), Number(item.points || 0));
+        const maxFactChecks = Math.max(Number(prev.factChecksCount || 0), Number(item.factChecksCount || 0));
+        const maxScenarios = Math.max(Number(prev.scenariosCompletedCount || 0), Number(item.scenariosCompletedCount || 0));
         updatedList[existingIdx] = {
           ...prev,
           ...item,
+          points: maxPoints,
+          factChecksCount: maxFactChecks,
+          scenariosCompletedCount: maxScenarios,
+          rankTitle:
+            maxPoints >= 1000
+              ? 'Hiệp sĩ an toàn số (Digital Knight)'
+              : maxPoints >= 500
+              ? 'Người kiểm chứng (Fact Checker)'
+              : (item.rankTitle || prev.rankTitle || 'Tân binh khởi đầu'),
           role: prev.role === 'admin' ? 'admin' : (item.role || prev.role || 'user'),
           username: prev.role === 'admin' ? prev.username : (item.username || prev.username)
         };
