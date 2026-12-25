@@ -45,6 +45,16 @@ export const AcademyPage: React.FC<Props> = ({ user, onUserUpdate }) => {
   const weeklyInfo = useMemo(() => DatabaseService.getAcademyWeeklyInfo(), []);
   const currentWeekNum = useMemo(() => DatabaseService.getCurrentAcademyWeek(), []);
 
+  // Tự động nạp lại tiến độ bài học & XP riêng khi đổi tài khoản trên cùng 1 thiết bị
+  React.useEffect(() => {
+    const list = DatabaseService.getLessons(previewAllMode);
+    setLessons(list);
+    const nextLesson = list.find(l => l.isNewThisWeek) || list.find(l => !l.isCompleted && l.isUnlocked) || list[0];
+    setActiveLesson(nextLesson);
+    setSelectedOption(null);
+    setQuizSubmitted(false);
+  }, [user.id]);
+
   // Chuyển đổi chế độ mở khóa sớm
   const handleTogglePreviewAll = (enable: boolean) => {
     setPreviewAllMode(enable);

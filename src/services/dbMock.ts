@@ -2399,16 +2399,24 @@ export class DatabaseService {
     }
   }
 
-  // Lấy danh sách Scenarios (Tự động nâng cấp danh mục 12+ kịch bản đa tương tác)
+  // Helper: Tạo khóa lưu tiến độ riêng biệt cho từng tài khoản (dù đăng nhập trên cùng 1 thiết bị)
+  private static getScopedKey(baseKey: string): string {
+    const user = this.getCurrentUser();
+    const scope = (user?.id || user?.username || 'default').toLowerCase();
+    return `${baseKey}__${scope}`;
+  }
+
+  // Lấy danh sách Scenarios riêng cho từng tài khoản
   public static getScenarios(): Scenario[] {
-    const raw = localStorage.getItem(STORAGE_KEYS.SCENARIOS);
+    const scopedKey = this.getScopedKey(STORAGE_KEYS.SCENARIOS);
+    const raw = localStorage.getItem(scopedKey);
     if (!raw) {
-      localStorage.setItem(STORAGE_KEYS.SCENARIOS, JSON.stringify(INITIAL_SCENARIOS));
-      return INITIAL_SCENARIOS;
+      const fresh = INITIAL_SCENARIOS.map(s => ({ ...s, isCompleted: false }));
+      localStorage.setItem(scopedKey, JSON.stringify(fresh));
+      return fresh;
     }
     try {
       const parsed: Scenario[] = JSON.parse(raw);
-      // Nếu số lượng tình huống cũ ít hơn danh mục mới hoặc thiếu questionType, nâng cấp danh mục và bảo lưu tiến độ hoàn thành
       if (parsed.length < INITIAL_SCENARIOS.length) {
         const completedMap = new Map<string, boolean>();
         for (const s of parsed) {
@@ -2416,27 +2424,30 @@ export class DatabaseService {
         }
         const upgraded = INITIAL_SCENARIOS.map(s => ({
           ...s,
-          isCompleted: completedMap.get(s.id) || s.isCompleted || false
+          isCompleted: completedMap.get(s.id) || false
         }));
-        localStorage.setItem(STORAGE_KEYS.SCENARIOS, JSON.stringify(upgraded));
+        localStorage.setItem(scopedKey, JSON.stringify(upgraded));
         return upgraded;
       }
       return parsed;
     } catch {
-      localStorage.setItem(STORAGE_KEYS.SCENARIOS, JSON.stringify(INITIAL_SCENARIOS));
-      return INITIAL_SCENARIOS;
+      const fresh = INITIAL_SCENARIOS.map(s => ({ ...s, isCompleted: false }));
+      localStorage.setItem(scopedKey, JSON.stringify(fresh));
+      return fresh;
     }
   }
 
-  // Hoàn thành scenario
+  // Hoàn thành scenario (lưu riêng theo từng tài khoản & cộng XP riêng)
   public static completeScenario(scenarioId: string): Scenario[] {
+    const scopedKey = this.getScopedKey(STORAGE_KEYS.SCENARIOS);
     const list = this.getScenarios();
-    const updated = list.map(s => s.id === scenarioId ? { ...s, isCompleted: true } : s);
-    localStorage.setItem(STORAGE_KEYS.SCENARIOS, JSON.stringify(updated));
-    
-    // Tăng XP cho user
     const target = list.find(s => s.id === scenarioId);
-    if (target) {
+    const alreadyDone = Boolean(target?.isCompleted);
+    const updated = list.map(s => s.id === scenarioId ? { ...s, isCompleted: true } : s);
+    localStorage.setItem(scopedKey, JSON.stringify(updated));
+    
+    // Tăng XP cho user hiện tại nếu chưa hoàn thành trước đó
+    if (target && !alreadyDone) {
       const user = this.getCurrentUser();
       user.scenariosCompletedCount = (user.scenariosCompletedCount || 0) + 1;
       localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
@@ -2460,30 +2471,33 @@ export class DatabaseService {
     return updated;
   }
 
-  // Lấy danh sách Lessons được đồng bộ tự động theo chu kỳ mỗi tuần 1 bài học
+  // Lấy danh sách Lessons riêng biệt cho từng tài khoản (mỗi tài khoản đều bắt đầu mới và tự tích lũy XP riêng)
   public static getLessons(previewAll: boolean = false): Lesson[] {
+    const scopedKey = this.getScopedKey(STORAGE_KEYS.LESSONS);
     let parsedStored: Lesson[] = [];
-    const raw = localStorage.getItem(STORAGE_KEYS.LESSONS);
+    const raw = localStorage.getItem(scopedKey);
     if (raw) {
       try {
         parsedStored = JSON.parse(raw);
       } catch {}
     }
 
-    // Tự động xây dựng và cập nhật lịch trình bài học theo tuần
+    // Tự động xây dựng và cập nhật lịch trình bài học theo tuần cho riêng tài khoản này
     const scheduledLessons = buildWeeklyLessonsSchedule(parsedStored, previewAll);
-    localStorage.setItem(STORAGE_KEYS.LESSONS, JSON.stringify(scheduledLessons));
+    localStorage.setItem(scopedKey, JSON.stringify(scheduledLessons));
     return scheduledLessons;
   }
 
-  // Hoàn thành lesson
+  // Hoàn thành lesson (lưu riêng theo từng tài khoản & cộng điểm XP riêng)
   public static completeLesson(lessonId: string): Lesson[] {
+    const scopedKey = this.getScopedKey(STORAGE_KEYS.LESSONS);
     const list = this.getLessons(true);
-    const updated = list.map(l => l.id === lessonId ? { ...l, isCompleted: true } : l);
-    localStorage.setItem(STORAGE_KEYS.LESSONS, JSON.stringify(updated));
-
     const target = list.find(l => l.id === lessonId);
-    if (target) {
+    const alreadyDone = Boolean(target?.isCompleted);
+    const updated = list.map(l => l.id === lessonId ? { ...l, isCompleted: true } : l);
+    localStorage.setItem(scopedKey, JSON.stringify(updated));
+
+    if (target && !alreadyDone) {
       this.addPoints(target.points, `Hoàn thành bài học: ${target.title}`);
     }
     return this.getLessons();

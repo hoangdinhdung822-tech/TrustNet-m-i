@@ -48,7 +48,7 @@ export const MASTER_LESSONS_CATALOG: Lesson[] = [
       answerIndex: 2,
       explanation: 'Chính xác! Các khẳng định y khoa thần kỳ không có căn cứ từ Bộ Y tế hoặc WHO thường là tin giả nguy hiểm. Cần kiểm tra chéo và đối soát trước khi có bất kỳ hành động nào.'
     },
-    isCompleted: true
+    isCompleted: false
   },
   {
     id: 'lesson-2',
